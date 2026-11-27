@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pianinko">
+<meta name="theme-color" content="#141114">
+<title>Pianinko – nauka gry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cierpliwy nauczyciel – spokojnie, konkretnie, zachęcająco
+   IDEA: pulpit pianina – czarny lakier, czerwony filc, kartka z nutami
+   PICTURE: duża pięciolinia z utworem, która koloruje nuty w miarę grania
+   COLOUR and TYPE: czarny lakier + biel kartki + czerwony filc; Outfit, Noto Music dla klucza
+   LAYOUT: zakładki u góry, treść w kartach, w ćwiczeniu nuty zajmują większość ekranu */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#0e0d0f);--card:light-dark(#fff,#1b191c);--ink:light-dark(#18161a,#f1eee9);--mut:light-dark(#6b6670,#a39ea6);--line:light-dark(#e2dfdb,#2e2b30);--red:#d7263d;--redsoft:light-dark(#fde4e7,#4a1820);--ok:#1f9d6b;--amb:#d08a00;--case:#141114}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:5;background:var(--case);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(3vw,14px) 0}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;line-height:1.05;font-weight:700}h1 i{font-style:normal;color:var(--red)}
+.felt{height:5px;background:var(--red);margin:10px calc(-1*max(3vw,14px)) 0}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;font:inherit;font-size:15px;background:none;border:0;color:#cfc9d1;min-height:44px;padding:0 12px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button[aria-current=true]{background:var(--red);color:#fff}
+.sp{flex:1}
+.micst{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfc9d1;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}.dot.on{background:var(--red);box-shadow:0 0 0 4px #d7263d44}
+main{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.1;text-wrap:balance}
+h3{margin:0 0 8px;font-size:19px;line-height:1.2}
+p{margin:0 0 10px}.mut{color:var(--mut)}.small{font-size:14px}
+.btn,select,input,textarea{font:inherit;font-size:16px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer;background:var(--case);color:#fff;font-weight:500;white-space:nowrap}
+:root[data-theme=dark] .btn:not(.red):not(.ghost){background:#3a363c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.red):not(.ghost){background:#3a363c}}
+.btn.red{background:var(--red)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+select,input[type=text],input[type=number],textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px}
+textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile b{display:block;font-size:clamp(28px,4vw,38px);line-height:1.1}.tile span{font-size:14px;color:var(--mut)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.kind{font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--redsoft);color:var(--red);white-space:nowrap}
+.task.done{opacity:.5}.task.done .kind{background:var(--line);color:var(--mut)}
+.lvls{display:flex;gap:3px;margin-top:6px}.lvls i{flex:1;height:8px;border-radius:3px;background:var(--line)}
+.l1{background:#f4b9c1!important}.l2{background:#ec8a98!important}.l3{background:#e2586c!important}.l4{background:#d7263d!important}.l5{background:#8f1424!important}.lm{background:var(--ok)!important}
+.badge{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+/* practice */
+.ptop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:12px}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:10px}
+.heard{font-size:22px;font-weight:700;min-width:70px}
+.meter{width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok)}
+.msg{font-size:18px;font-weight:500;min-height:28px}.msg.bad{color:var(--red)}.msg.ok{color:var(--ok)}
+#score{overflow-y:auto;max-height:62vh;padding:6px 4px;border-radius:14px}
+#score svg{display:block;width:100%;color:var(--ink)}
+.clef{font-family:'Noto Music',serif}
+.res{display:none}.res.on{display:block}
+.big{font-size:clamp(48px,8vw,72px);font-weight:700;line-height:1}
+ul.tips{margin:8px 0 0;padding-left:20px}ul.tips li{margin-bottom:6px}
+/* progress */
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.method h3{color:var(--red)}.method p{max-width:70ch}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+input[type=range]{width:220px;accent-color:var(--red)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.bigtest{font-size:clamp(64px,12vw,120px);font-weight:700;line-height:1}
+.warn{border-color:var(--red);background:var(--redsoft)}
+@media(max-width:600px){.task{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>Pianink<i>o</i></h1>
+    <span class="sp"></span>
+    <span class="micst"><span class="dot" id="mdot"></span><span id="mtxt">mikrofon wyłączony</span></span>
+  </div>
+  <nav id="nav">
+    <button data-v="today" aria-current="true">Dziś</button>
+    <button data-v="lib">Utwory</button>
+    <button data-v="play">Ćwiczenie</button>
+    <button data-v="prog">Postępy</button>
+    <button data-v="method">Jak się uczyć</button>
+    <button data-v="set">Mikrofon i ustawienia</button>
+  </nav>
+  <div class="felt"></div>
+</header>
+
+<main>
+<!-- DZIŚ -->
+<section class="view on" id="today">
+  <div class="card warn" id="secureWarn" hidden><h3>Mikrofon nie zadziała pod tym adresem</h3><p class="small">Strona musi być otwarta przez https:// (np. z GitHub Pages), a nie jako plik. Nuty i plan działają, ale sprawdzanie gry wymaga mikrofonu.</p></div>
+  <div class="card" id="onboard" hidden>
+    <h3>Na start</h3>
+    <p>1. Postaw iPada na pulpicie pianina, mikrofonem w stronę głośników.<br>2. Wejdź w „Mikrofon i ustawienia”, włącz mikrofon i zagraj kilka dźwięków – sprawdź, czy apka je rozpoznaje.<br>3. Wróć tutaj i zrób pierwsze zadanie z planu.</p>
+  </div>
+  <h2 id="tHead">Plan na dziś</h2>
+  <p class="mut" id="tSub"></p>
+  <div class="card" id="plan"></div>
+  <div class="card"><h3>Zasada na dziś</h3><p id="tip" class="mut" style="margin:0"></p></div>
+</section>
+
+<!-- UTWORY -->
+<section class="view" id="lib">
+  <h2>Utwory</h2>
+  <p class="mut">Każdy utwór jest podzielony na krótkie fragmenty. Kolejny fragment odblokowuje się, gdy poprzedni dojdzie do poziomu 3 („Wolne tempo”). Utwór oznaczony jako „uczę się teraz” trafia do planu dnia.</p>
+  <div class="grid" id="songs"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>Dodaj własny utwór</h3>
+    <p class="small mut">Wpisz nuty oddzielone spacją: litera + oktawa (C4 = środkowe C). Polskie nazwy: H = h, B = b (si bemol), krzyżyk to #, np. F#4. Długość po dwukropku w ćwierćnutach: :2 = półnuta, :.5 = ósemka, :1.5 = ćwierćnuta z kropką. Bez dwukropka = ćwierćnuta.</p>
+    <div class="row" style="margin-bottom:10px">
+      <label class="f">Tytuł<input type="text" id="cT" placeholder="np. Kotki dwa"></label>
+      <label class="f">Metrum<select id="cM"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option></select></label>
+      <label class="f">Tempo (BPM)<input type="number" id="cB" value="90" min="40" max="200" style="width:100px"></label>
+    </div>
+    <textarea id="cN" placeholder="E4 D4 C4 D4 E4 E4 E4:2"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="cAdd">Dodaj utwór</button><span id="cErr" class="small" style="color:var(--red)"></span></div>
+  </div>
+</section>
+
+<!-- ĆWICZENIE -->
+<section class="view" id="play">
+  <div id="pEmpty" class="card"><h3>Wybierz, co ćwiczysz</h3><p class="mut">Otwórz zadanie z planu dnia albo utwór z zakładki „Utwory”.</p></div>
+  <div id="pBox" hidden>
+    <div class="ptop">
+      <div style="flex:1 1 240px"><h2 id="pTitle"></h2><div class="mut" id="pSub"></div></div>
+      <label class="f">Fragment<select id="pFrag"></select></label>
+      <label class="f">Poziom<select id="pLvl"></select></label>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="live">
+        <button class="btn red" id="pStart">Zacznij grać</button>
+        <button class="btn ghost" id="pListen">Posłuchaj</button>
+        <span class="sp"></span>
+        <span class="mut small">słyszę</span><span class="heard" data-heard>–</span><span class="meter"><i data-meter></i></span>
+      </div>
+      <div class="msg" id="pMsg"></div>
+      <div id="score"></div>
+    </div>
+    <div class="card res" id="pRes"></div>
+  </div>
+</section>
+
+<!-- POSTĘPY -->
+<section class="view" id="prog">
+  <h2>Twoje postępy</h2>
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h3>Co poprawić</h3><ul class="tips" id="ins"></ul></div>
+  <div class="card"><h3>Trafność w ostatnich próbach</h3><p class="small mut" style="margin:0">Procent nut trafionych za pierwszym razem. Linia przerywana: 85% – okolice idealnej trudności.</p><div class="fig" id="chart"></div></div>
+  <div class="card"><h3>Utwory</h3><div id="pSongs"></div></div>
+  <div class="card"><h3>Najczęstsze pomyłki</h3><div id="conf" class="mut"></div></div>
+  <div class="card">
+    <h3>Kopia zapasowa</h3>
+    <p class="small mut">Postępy są zapisane tylko w tej przeglądarce na tym iPadzie. Skopiuj kopię i zachowaj ją np. w Notatkach. Żeby przywrócić, wklej ją poniżej.</p>
+    <div class="row"><button class="btn ghost" id="bCopy">Kopiuj kopię zapasową</button><span id="bMsg" class="small mut"></span></div>
+    <textarea id="bIn" placeholder="Wklej tu kopię zapasową…" style="margin-top:10px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="bLoad">Wczytaj kopię</button></div>
+  </div>
+</section>
+
+<!-- METODA -->
+<section class="view method" id="method">
+  <h2>Jak ta aplikacja uczy – i dlaczego</h2>
+  <p class="mut" style="max-width:70ch">Plan dnia i poziomy trudności opierają się na kilku dobrze zbadanych zasadach psychologii poznawczej i nauki ruchowej.</p>
+  <div class="grid">
+    <div class="card"><h3>Małe kawałki</h3><p>Pamięć robocza mieści naraz tylko kilka elementów. Dlatego utwór jest pocięty na fragmenty po 2–4 takty. Opanowane fragmenty łączą się w większe całości („porcje”), aż grasz cały utwór bez myślenia o pojedynczych nutach.</p><p class="small mut">W aplikacji: fragmenty odblokowują się po kolei, a na końcu jest „Cały utwór”.</p></div>
+    <div class="card"><h3>Powtórki rozłożone w czasie</h3><p>To samo ćwiczenie podzielone na kilka krótkich sesji w różne dni zostaje w pamięci dużo lepiej niż jedna długa sesja (efekt rozłożenia w czasie). Opanowany fragment wraca po 1, 3, 7, 14 i 30 dniach.</p><p class="small mut">W aplikacji: sekcja „Powtórka” w planie dnia.</p></div>
+    <div class="card"><h3>Granie z pamięci</h3><p>Przypominanie sobie z pamięci samo w sobie utrwala wiedzę (efekt testowania). Patrzenie w nuty w kółko daje złudzenie, że się umie. Poziom 5 ukrywa nuty – grasz z głowy, a nuta pojawia się dopiero, gdy się pomylisz.</p></div>
+    <div class="card"><h3>Celowa praca nad błędem</h3><p>Postęp robią nie godziny grania, tylko skupienie na tym, co nie wychodzi – wolno, z natychmiastową informacją zwrotną. Aplikacja zapamiętuje, gdzie się mylisz, i daje mikro-ćwiczenie: 3 nuty wokół błędu, kilka razy z rzędu.</p></div>
+    <div class="card"><h3>Trudność w sam raz</h3><p>Najszybciej uczymy się, gdy zadanie jest trochę za trudne: trafiamy mniej więcej 80–85%. Za łatwo – nudzisz się i nie rośniesz; za trudno – utrwalasz błędy. Poziom rośnie przy 90% trafień i spada po serii słabych prób.</p></div>
+    <div class="card"><h3>Najpierw wolno, potem tempo</h3><p>Ruch najpierw musi być poprawny, dopiero potem szybki. Poziomy 1–2 czekają na Ciebie bez metronomu, 3 to 60% tempa, 4 to pełne tempo. Szybkie granie z błędami utrwala błędy.</p></div>
+    <div class="card"><h3>Przeplatanie</h3><p>Mieszanie różnych fragmentów i utworów w jednej sesji jest trudniejsze, ale daje trwalszy efekt niż granie jednej rzeczy w kółko. Dlatego powtórki z różnych utworów są w planie razem.</p></div>
+    <div class="card"><h3>Przerwy i sen</h3><p>Umiejętności ruchowe utrwalają się między sesjami, szczególnie podczas snu. Lepiej 15–25 minut codziennie niż godzina raz w tygodniu. Po 25 minutach aplikacja zaproponuje przerwę.</p></div>
+    <div class="card"><h3>Ćwiczenie w głowie</h3><p>Przed graniem przejrzyj fragment wzrokiem i „zagraj” go w myślach, nazywając nuty. Wyobrażanie sobie ruchu też trenuje mózg – to dobra rzecz na przerwę albo do autobusu.</p></div>
+  </div>
+</section>
+
+<!-- USTAWIENIA -->
+<section class="view" id="set">
+  <h2>Mikrofon i ustawienia</h2>
+  <div class="card">
+    <h3>Test mikrofonu</h3>
+    <p class="mut small">Zagraj pojedyncze dźwięki. Duża litera powinna pokazać właściwą nutę. Jeśli nic się nie pojawia, zwiększ czułość; jeśli pojawiają się nuty przy ciszy – zmniejsz ją.</p>
+    <div class="row" style="align-items:flex-end;gap:24px">
+      <div><div class="bigtest" data-heard>–</div><div class="mut small" id="freq">&nbsp;</div></div>
+      <div><span class="meter" style="width:200px;display:block"><i data-meter></i></span></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn red" id="micBtn">Włącz mikrofon</button><span class="small" id="micErr" style="color:var(--red)"></span></div>
+  </div>
+  <div class="card">
+    <h3>Ustawienia</h3>
+    <div class="row" style="gap:24px;align-items:flex-end">
+      <label class="f">Czułość mikrofonu: <b id="sensV"></b><input type="range" id="sens" min="1" max="10" step="1"></label>
+      <label class="f">Korekta opóźnienia: <b id="latV"></b><input type="range" id="lat" min="0" max="200" step="10"></label>
+      <label class="f">Nazwy nut<select id="names"><option value="pl">C D E F G A H</option><option value="sol">do re mi fa sol la si</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="oct"> Nie rozróżniaj oktaw (zalecane – mikrofon czasem myli oktawy)</label>
+    <label class="chk"><input type="checkbox" id="metro"> Metronom w poziomach z tempem</label>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="reset">Usuń wszystkie postępy</button></div>
+  </div>
+  <div class="card"><h3>Ograniczenia</h3><p class="small mut" style="margin:0">Mikrofon rozpoznaje jedną nutę naraz – utwory to melodie na prawą rękę. Akordy i gra obiema rękami nie będą poprawnie oceniane. Najlepiej działa w cichym pokoju, przy średniej głośności pianina i bez pedału.</p></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
+const SOL=['do','do♯','re','re♯','mi','fa','fa♯','sol','sol♯','la','la♯','si'];
+const BLK=[1,3,6,8,10];
+const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},DIA={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+const LV=['','Z podpowiedzią','Same nuty','Wolne tempo','Pełne tempo','Z pamięci'];
+const LVD=['','czekam na każdą nutę, pod nutami są nazwy','czekam na każdą nutę, bez podpowiedzi','metronom, 60% tempa – liczy się też rytm','metronom, pełne tempo','nuty są ukryte – grasz z pamięci'];
+const INT=[0,1,3,7,14,30],DAY=864e5;
+const pl=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
+
+const SONGS=[
+ {id:'palce',t:'Pięć palców',lv:'ćwiczenie',bpb:4,pb:4,bpm:80,s:'C4 D4 E4 F4 G4:2 F4:2 E4 D4 C4:2'},
+ {id:'gama',t:'Gama C-dur',lv:'ćwiczenie',bpb:4,pb:4,bpm:80,s:'C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4:2'},
+ {id:'kotek',t:'Wlazł kotek na płotek',lv:'bardzo łatwy',bpb:2,pb:3,bpm:84,s:'G4 E4:.5 E4:.5 F4 D4:.5 D4:.5 C4:.5 E4:.5 G4 G4 E4:.5 E4:.5 F4 D4:.5 D4:.5 C4:.5 E4:.5 C4'},
+ {id:'mary',t:'Mary miała baranka',lv:'bardzo łatwy',bpb:4,pb:4,bpm:100,s:'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4'},
+ {id:'janie',t:'Panie Janie',lv:'łatwy',bpb:4,pb:2,bpm:100,s:'G4 A4 B4 G4 G4 A4 B4 G4 B4 C5 D5:2 B4 C5 D5:2 D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 G4 D4 G4:2 G4 D4 G4:2'},
+ {id:'gwiazdka',t:'Błyszcz, gwiazdeczko',lv:'łatwy',bpb:4,pb:4,bpm:100,s:'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'},
+ {id:'oda',t:'Oda do radości',lv:'łatwy',bpb:4,pb:4,bpm:100,s:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'},
+ {id:'jingle',t:'Jingle Bells (refren)',lv:'średni',bpb:4,pb:4,bpm:110,s:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4 F4 F4 F4 F4 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4 D4 E4:4 F4 F4 F4 F4 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4'},
+ {id:'cicha',t:'Cicha noc',lv:'średni',bpb:3,pb:4,bpm:84,s:'G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5:1.5 G4:.5 E4 G4:1.5 F4:.5 D4 C4:3'},
+ {id:'elise',t:'Dla Elizy (początek, jedną ręką)',lv:'trudniejszy',bpb:3,pb:4,bpm:70,pick:1,s:'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:3'}
+];
+
+// ---------- dane ----------
+const KEY='pianinko2';
+let D=null;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const blank=()=>({frag:{},sess:[],conf:{},days:{},done:{},custom:[],cur:'kotek',set:{}});
+D=Object.assign(blank(),D||{});
+D.set=Object.assign({names:'pl',oct:true,sens:5,lat:70,metro:true,micOk:false},D.set);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const today=()=>new Date().toLocaleDateString('sv');
+const nm=m=>D.set.names==='sol'?SOL[m%12]:PL[m%12];
+
+function parse(s,polish){
+  return s.trim().split(/\s+/).map(tok=>{
+    const [n,d]=tok.split(':');
+    const r=/^([A-Ha-h])(#|b)?(\d)$/.exec(n);
+    if(!r)throw new Error('Nie rozumiem: „'+tok+'”');
+    const L=r[1].toUpperCase();let pc;
+    if(L==='H')pc=11;else if(L==='B')pc=polish?10:11;else pc=PC[L];
+    if(r[2]==='#')pc++;if(r[2]==='b')pc--;
+    const dur=d===undefined?1:parseFloat(d);
+    if(!(dur>0&&dur<=4))throw new Error('Zła długość: „'+tok+'”');
+    return{m:12*(+r[3]+1)+pc,d:dur};
+  });
+}
+const allSongs=()=>[...SONGS,...D.custom];
+const byId=id=>allSongs().find(s=>s.id===id)||SONGS[2];
+const PREP={};
+function prep(song){
+  if(PREP[song.id])return PREP[song.id];
+  const pick=song.pick||0;let t=0;
+  const notes=parse(song.s,!!song.custom).map(x=>{const st=t;t+=x.d;const bar=st<pick-1e-6?0:Math.floor((st-pick+1e-6)/song.bpb)+(pick?1:0);return{...x,st,bar}});
+  const fi=bar=>pick?(bar===0?0:Math.floor((bar-1)/song.pb)):Math.floor(bar/song.pb);
+  const frags=[];
+  notes.forEach((n,i)=>{const k=fi(n.bar);if(!frags[k])frags[k]={k,a:i,b:i+1,b0:n.bar,b1:n.bar};frags[k].b=i+1;frags[k].b1=n.bar});
+  frags.forEach(f=>f.name=`Fragment ${f.k+1} · takty ${f.b0+1}–${f.b1+1}`);
+  return PREP[song.id]={notes,frags,total:t};
+}
+function fragsOf(song){
+  const p=prep(song),fs=p.frags.map(f=>({...f,fid:song.id+':'+f.k}));
+  if(fs.length>1)fs.push({k:'all',a:0,b:p.notes.length,name:'Cały utwór',fid:song.id+':all'});
+  return fs;
+}
+const F=fid=>D.frag[fid]||(D.frag[fid]={lvl:1,box:0,due:0,tries:0,fails:0,errs:{}});
+const peek=fid=>D.frag[fid];
+function unlocked(song,fr){
+  if(fr.k===0)return true;
+  const fs=fragsOf(song).filter(f=>f.k!=='all');
+  if(fr.k==='all')return fs.every(f=>{const s=peek(f.fid);return s&&(s.lvl>=4||s.box>0)});
+  const s=peek(fs[fr.k-1].fid);return !!s&&(s.lvl>=3||s.box>0);
+}
+
+// ---------- audio ----------
+let ctx=null,master=null;
+function audio(){
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();const c=ctx.createDynamicsCompressor();master=ctx.createGain();master.gain.value=.8;master.connect(c);c.connect(ctx.destination)}
+  if(ctx.state!=='running')ctx.resume();
+}
+function tone(m,len){
+  if(!ctx)return;
+  const f=440*2**((m-69)/12),t=ctx.currentTime,g=ctx.createGain(),lp=ctx.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=Math.min(f*7,12000);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.006);g.gain.exponentialRampToValueAtTime(.1,t+.45);g.gain.setTargetAtTime(0,t+len,.08);
+  [['triangle',1,1],['sine',2,.28],['sine',3,.08]].forEach(([ty,h,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(t+len+.6)});
+  lp.connect(g);g.connect(master);
+}
+let clicks=[];
+function clickAt(tp,acc){
+  if(!ctx)return;
+  const at=ctx.currentTime+Math.max(0,(tp-performance.now())/1000),o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(acc?.3:.16,at+.002);g.gain.exponentialRampToValueAtTime(.001,at+.035);
+  o.connect(g);g.connect(master);o.start(at);o.stop(at+.05);clicks.push(o);
+}
+const stopClicks=()=>{clicks.forEach(o=>{try{o.stop()}catch(e){}});clicks=[]};
+
+// ---------- mikrofon i rozpoznawanie wysokości ----------
+const mic={on:false,an:null,buf:null};
+const det={hist:[],last:-1,lastOn:0,coll:null,leg:{m:-1,n:0}};
+function yin(buf,sr){
+  const W=1024,minT=Math.floor(sr/1800),maxT=Math.min(buf.length-W-1,Math.floor(sr/55));
+  const d=new Float32Array(maxT+2);
+  for(let t=1;t<=maxT+1;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x}d[t]=s}
+  let run=0;d[0]=1;
+  for(let t=1;t<=maxT+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
+  let tau=-1;
+  for(let t=minT;t<=maxT;t++){if(d[t]<.15){while(t+1<=maxT&&d[t+1]<d[t])t++;tau=t;break}}
+  if(tau<1)return null;
+  const a=d[tau-1],b=d[tau],c=d[tau+1],den=2*(a-2*b+c),sh=den?(a-c)/den:0;
+  return{f:sr/(tau+sh),q:1-b};
+}
+async function micStart(){
+  audio();
+  if(mic.on)return true;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr('Mikrofon działa tylko na stronie otwartej przez https://.');return false}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    audio();
+    const src=ctx.createMediaStreamSource(st),an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+    mic.an=an;mic.buf=new Float32Array(2048);mic.on=true;D.set.micOk=true;save();
+    micUI();requestAnimationFrame(loop);return true;
+  }catch(e){micErr('Brak dostępu do mikrofonu ('+e.name+'). Sprawdź zgodę w Ustawieniach iPada → Safari → Mikrofon.');return false}
+}
+function micErr(t){$('micErr').textContent=t;setMsg(t,'bad')}
+function micUI(){$('mdot').classList.toggle('on',mic.on);$('mtxt').textContent=mic.on?'słucham':'mikrofon wyłączony';$('micBtn').textContent=mic.on?'Mikrofon włączony':'Włącz mikrofon';$('micBtn').disabled=mic.on;$('onboard').hidden=D.set.micOk}
+function loop(){
+  if(!mic.on)return;
+  requestAnimationFrame(loop);
+  mic.an.getFloatTimeDomainData(mic.buf);
+  let s=0;for(let i=0;i<mic.buf.length;i++)s+=mic.buf[i]*mic.buf[i];
+  const rms=Math.sqrt(s/mic.buf.length),now=performance.now(),thr=.03/D.set.sens;
+  document.querySelectorAll('[data-meter]').forEach(e=>e.style.width=Math.min(100,Math.sqrt(rms)*320)+'%');
+  const minPrev=det.hist.length?Math.min(...det.hist):1;
+  if(rms>thr&&rms>minPrev*1.7&&now-det.lastOn>110){det.coll={t:now,ms:[],n:0};det.lastOn=now}
+  det.hist.push(rms);if(det.hist.length>6)det.hist.shift();
+  let midi=null;
+  if(rms>thr){const p=yin(mic.buf,ctx.sampleRate);if(p&&p.q>.8&&p.f>50&&p.f<2100){midi=Math.round(69+12*Math.log2(p.f/440));$('freq').textContent=p.f.toFixed(1)+' Hz'}}
+  if(det.coll){
+    det.coll.n++;if(midi!=null)det.coll.ms.push(midi);
+    if(det.coll.ms.length>=3){const a=det.coll.ms.slice().sort((x,y)=>x-y),m=a[a.length>>1];emit(m,det.coll.t);det.last=m;det.coll=null;det.leg={m:-1,n:0}}
+    else if(det.coll.n>10)det.coll=null;
+  }else if(midi!=null&&det.last>=0&&midi!==det.last&&Math.abs(midi-det.last)!==12&&rms>thr*2){
+    if(det.leg.m===midi)det.leg.n++;else det.leg={m:midi,n:1};
+    if(det.leg.n>=6){emit(midi,now-100);det.last=midi;det.leg={m:-1,n:0}}
+  }
+  if(rms<thr*.6)det.last=-1;
+}
+function emit(m,t){
+  const txt=nm(m)+(D.set.oct?'':Math.floor(m/12)-1);
+  document.querySelectorAll('[data-heard]').forEach(e=>e.textContent=txt);
+  onNote(m,t);
+}
+
+// ---------- nawigacja ----------
+let view='today';
+function show(v){
+  if(view==='play'&&v!=='play')stopRun(true);
+  view=v;
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+  if(v==='today')renderToday();if(v==='lib')renderLib();if(v==='prog')renderProg();if(v==='play'&&P)drawScore();
+  scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// ---------- plan dnia ----------
+function plan(){
+  const now=Date.now(),items=[],seen=new Set();
+  const add=o=>{if(seen.has(o.fid+(o.drill??'')))return;seen.add(o.fid+(o.drill??''));o.id=o.fid+'|'+(o.drill??'');items.push(o)};
+  const w=new Date().getDate()%2?'palce':'gama',wf=w+':0';
+  add({kind:'Rozgrzewka',song:w,fid:wf,lvl:F(wf).lvl,min:2});
+  const due=[];
+  allSongs().forEach(s=>fragsOf(s).forEach(f=>{const st=peek(f.fid);if(st&&st.box>0&&st.due<=now&&s.id!==w)due.push({s,f,st})}));
+  due.sort((a,b)=>a.st.due-b.st.due).slice(0,4).forEach(x=>add({kind:'Powtórka',song:x.s.id,fid:x.f.fid,lvl:x.st.lvl,min:3}));
+  const cur=byId(D.cur),learn=fragsOf(cur).filter(f=>unlocked(cur,f)&&!(peek(f.fid)?.box>0));
+  learn.slice(0,2).forEach(f=>add({kind:peek(f.fid)?.tries?'Nauka':'Nowy fragment',song:cur.id,fid:f.fid,lvl:F(f.fid).lvl,min:5}));
+  let worst=null;
+  Object.entries(D.frag).forEach(([fid,st])=>{Object.entries(st.errs||{}).forEach(([i,c])=>{if(c>=2&&(!worst||c>worst.c))worst={fid,i:+i,c}})});
+  if(worst){const sid=worst.fid.split(':')[0];if(allSongs().some(s=>s.id===sid))add({kind:'Praca nad błędem',song:sid,fid:worst.fid,drill:worst.i,lvl:2,min:2})}
+  return items;
+}
+const TIPS=['Zanim zagrasz fragment, przeczytaj go w myślach i nazwij nuty. To tanie, a skraca naukę.','Krótko, ale codziennie. 15 minut dziennie daje więcej niż godzina w weekend.','Jeśli coś nie wychodzi trzy razy z rzędu – zwolnij albo zrób inny fragment i wróć do niego.','Błąd zagrany szybko utrwala się tak samo jak poprawna nuta. Najpierw dokładnie, potem szybko.','Granie z pamięci (poziom 5) jest trudniejsze – i właśnie dlatego tak dobrze utrwala.','Po ćwiczeniu idź spać o normalnej porze. Sen naprawdę utrwala ruchy palców.','Mieszaj: powtórka z jednego utworu, nauka drugiego. Przeplatanie daje trwalszy efekt.'];
+function renderToday(){
+  const items=plan(),done=D.done[today()]||[],mins=Math.round(D.days[today()]||0);
+  $('secureWarn').hidden=window.isSecureContext&&!!navigator.mediaDevices;
+  $('onboard').hidden=D.set.micOk;
+  const left=items.filter(i=>!done.includes(i.id)).length;
+  $('tSub').textContent=`Dziś: ${mins} min ćwiczeń · seria: ${streak()} ${pl(streak(),'dzień','dni','dni')} · zostało zadań: ${left} z ${items.length}`;
+  $('plan').innerHTML=items.map((it,n)=>{const s=byId(it.song),fr=fragsOf(s).find(f=>f.fid===it.fid);const d=done.includes(it.id);
+    const what=it.drill!=null?`3 nuty wokół miejsca, w którym najczęściej się mylisz (nuta ${it.drill+1})`:`${esc(fr?fr.name:'')} · poziom ${it.lvl}: ${LV[it.lvl]}`;
+    return `<div class="task${d?' done':''}"><span class="kind">${it.kind}</span><div><b>${esc(s.t)}</b><div class="small mut">${what} · ok. ${it.min} min</div></div><button class="btn${d?' ghost':''}" data-p="${n}">${d?'Jeszcze raz':'Ćwicz'}</button></div>`}).join('')
+    +(left===0?'<p style="margin:12px 0 0"><b>Plan na dziś zrobiony.</b> <span class="mut">Najlepsze, co możesz teraz zrobić dla postępów, to przerwa – wróć jutro.</span></p>':'');
+  $('plan').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.p];openPractice({...it,planId:it.id,plan:true})});
+  $('tip').textContent=TIPS[Math.floor(Date.now()/DAY)%TIPS.length];
+}
+function streak(){let n=0,d=new Date();if(!D.days[d.toLocaleDateString('sv')])d.setDate(d.getDate()-1);while(D.days[d.toLocaleDateString('sv')]){n++;d.setDate(d.getDate()-1)}return n}
+
+// ---------- utwory ----------
+function lvlBar(song){
+  return '<div class="lvls">'+fragsOf(song).filter(f=>f.k!=='all').map(f=>{const s=peek(f.fid);return `<i class="${s?(s.box>0?'lm':'l'+s.lvl):''}" title="${esc(f.name)}"></i>`}).join('')+'</div>';
+}
+function renderLib(){
+  $('songs').innerHTML=allSongs().map(s=>{const fs=fragsOf(s).filter(f=>f.k!=='all'),m=fs.filter(f=>peek(f.fid)?.box>0).length;
+    return `<div class="card" style="margin:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(s.t)}</h3><span class="badge">${esc(s.lv||'własny')}</span></div>
+    <div class="small mut">${fs.length} ${pl(fs.length,'fragment','fragmenty','fragmentów')} · opanowane: ${m} · ${s.bpm} BPM</div>${lvlBar(s)}
+    <div class="row" style="margin-top:12px"><button class="btn" data-o="${esc(s.id)}">Ćwicz</button>${D.cur===s.id?'<span class="badge" style="border-color:var(--red);color:var(--red)">uczę się teraz</span>':`<button class="btn ghost" data-c="${esc(s.id)}">Ucz się tego</button>`}${s.custom?`<button class="btn ghost" data-x="${esc(s.id)}">Usuń</button>`:''}</div></div>`}).join('');
+  $('songs').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const s=byId(b.dataset.o),fs=fragsOf(s);const f=[...fs].reverse().find(f=>unlocked(s,f)&&f.k!=='all')||fs[0];openPractice({song:s.id,fid:f.fid})});
+  $('songs').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{D.cur=b.dataset.c;save();renderLib()});
+  $('songs').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){D.custom=D.custom.filter(s=>s.id!==b.dataset.x);if(D.cur===b.dataset.x)D.cur='kotek';save();renderLib()}else{b.dataset.sure=1;b.textContent='Na pewno?'}});
+}
+$('cAdd').onclick=()=>{
+  const t=$('cT').value.trim()||'Mój utwór',bpb=+$('cM').value,bpm=Math.min(200,Math.max(40,+$('cB').value||90)),s=$('cN').value.trim();
+  try{if(!s)throw new Error('Wpisz nuty.');parse(s,true);const id='c'+Date.now();D.custom.push({id,t,bpb,pb:bpb===2?4:2,bpm,s,custom:true,lv:'własny'});D.cur=id;save();$('cErr').textContent='';$('cN').value='';$('cT').value='';renderLib()}
+  catch(e){$('cErr').textContent=e.message}
+};
+
+// ---------- ćwiczenie ----------
+let P=null,raf=0,demoT=[];
+function openPractice(o){
+  stopRun(true);
+  const song=byId(o.song),fs=fragsOf(song),fr=fs.find(f=>f.fid===o.fid)||fs[0],st=F(fr.fid);
+  const p=prep(song);let notes=p.notes.slice(fr.a,fr.b);const s0=notes[0].st;
+  notes=notes.map(n=>({m:n.m,d:n.d,st:n.st-s0,bar:n.bar}));
+  let drill=null,lvl=o.lvl||st.lvl;
+  if(o.drill!=null&&o.drill<notes.length){const a=Math.max(0,Math.min(o.drill-1,notes.length-3)),seg=notes.slice(a,a+3);notes=[];for(let r=0;r<4;r++)seg.forEach((n,j)=>notes.push({m:n.m,d:1,st:r*3+j,bar:r}));drill=o.drill;lvl=2}
+  P={song,fr,fid:fr.fid,notes,lvl,drill,planId:o.planId,plan:o.plan,run:false,pos:0,reveal:-1,mute:0,res:[]};
+  resetRes();
+  $('pEmpty').hidden=true;$('pBox').hidden=false;
+  $('pTitle').textContent=song.t;
+  $('pFrag').innerHTML=fs.map(f=>`<option value="${esc(f.fid)}"${f.fid===fr.fid?' selected':''}${unlocked(song,f)||f.fid===fr.fid?'':' disabled'}>${esc(f.name)}${unlocked(song,f)?'':' (zablokowany)'}</option>`).join('');
+  $('pFrag').disabled=drill!=null;
+  $('pLvl').innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}"${l===lvl?' selected':''}>${l}. ${LV[l]}${l===st.lvl?' (Twój)':''}</option>`).join('');
+  $('pLvl').disabled=drill!=null;
+  subline();$('pRes').classList.remove('on');setMsg(drill!=null?'Mikro-ćwiczenie: zagraj te 3 nuty 4 razy pod rząd, spokojnie.':'Przeczytaj fragment w myślach, a potem naciśnij „Zacznij grać”.');
+  show('play');
+}
+function subline(){const st=F(P.fid);$('pSub').textContent=P.drill!=null?'Praca nad błędem · bez oceny poziomu':`Poziom ${P.lvl}: ${LV[P.lvl]} – ${LVD[P.lvl]}`+(st.box>0?` · opanowany, powtórka co ${INT[st.box]} dni`:'')}
+const isTempo=()=>P.drill==null&&(P.lvl===3||P.lvl===4);
+function resetRes(){P.res=P.notes.map(()=>({st:'',wrong:[],terr:null}));P.pos=0;P.reveal=-1}
+$('pFrag').onchange=()=>openPractice({song:P.song.id,fid:$('pFrag').value});
+$('pLvl').onchange=()=>{stopRun(true);P.lvl=+$('pLvl').value;resetRes();subline();$('pRes').classList.remove('on');drawScore()};
+function setMsg(t,c){const e=$('pMsg');e.textContent=t;e.className='msg'+(c?' '+c:'')}
+
+$('pStart').onclick=async()=>{
+  if(P.run){stopRun(true);setMsg('Zatrzymano.');return}
+  if(!await micStart())return;
+  stopDemo();resetRes();$('pRes').classList.remove('on');
+  P.run=true;P.t0=performance.now();$('pStart').textContent='Zatrzymaj';
+  if(isTempo()){
+    const B=P.beat=60000/(P.song.bpm*(P.lvl===3?.6:1)),bpb=P.song.bpb,ci=bpb<3?4:bpb,s=performance.now()+350;
+    P.T0=s+ci*B;const last=P.notes[P.notes.length-1],tot=Math.ceil(last.st+last.d);
+    for(let k=0;k<ci;k++)clickAt(s+k*B,k===0);
+    if(D.set.metro)for(let k=0;k<tot;k++)clickAt(P.T0+k*B,k%bpb===0);
+    P.end=P.T0+(last.st+Math.max(last.d,1))*B+450;
+    raf=requestAnimationFrame(tick);
+  }else setMsg(P.lvl===5?'Graj z pamięci. Pierwsza nuta jest widoczna.':'Graj. Czekam na każdą nutę.');
+  drawScore();
+};
+function tick(){
+  if(!P||!P.run)return;
+  const now=performance.now(),B=P.beat;
+  if(now<P.T0){setMsg('Odliczanie… '+Math.ceil((P.T0-now)/B));raf=requestAnimationFrame(tick);return}
+  let pos=0;P.notes.forEach((n,i)=>{if(P.T0+n.st*B<=now+B*.15)pos=i});
+  let ch=pos!==P.pos;P.pos=pos;
+  P.notes.forEach((n,i)=>{const r=P.res[i];if(!r.st&&P.T0+n.st*B+.5*B<now){r.st='miss';ch=true}});
+  if(ch){setMsg('');drawScore()}
+  if(now>P.end){finish();return}
+  raf=requestAnimationFrame(tick);
+}
+const match=(m,t)=>D.set.oct?m%12===t%12:m===t;
+function onNote(m,t){
+  if(!P||!P.run||view!=='play'||performance.now()<P.mute)return;
+  if(isTempo()){
+    if(t<P.T0-P.beat*.5)return;
+    const te=t-D.set.lat,B=P.beat;let best=-1,bd=1e9,any=-1,ad=1e9;
+    P.notes.forEach((n,i)=>{const r=P.res[i];if(r.st==='ok'||r.st==='fix')return;const dd=Math.abs(P.T0+n.st*B-te);if(dd<.5*B){if(match(m,n.m)&&dd<bd){bd=dd;best=i}if(dd<ad){ad=dd;any=i}}});
+    if(best>=0){const r=P.res[best];r.st=r.wrong.length?'fix':'ok';r.terr=te-(P.T0+P.notes[best].st*B)}
+    else if(any>=0){P.res[any].wrong.push(m);setMsg(`Zagrałeś ${nm(m)}, miało być ${nm(P.notes[any].m)}`,'bad')}
+    drawScore();return;
+  }
+  const i=P.pos,n=P.notes[i];if(!n)return;
+  if(match(m,n.m)){P.res[i].st=P.res[i].wrong.length?'fix':'ok';P.pos++;setMsg('');if(P.pos>=P.notes.length){drawScore();setTimeout(finish,250);return}}
+  else{P.res[i].wrong.push(m);if(P.lvl===5)P.reveal=i;setMsg(P.lvl===5?`To nie ${nm(m)}. Spójrz na odkrytą nutę.`:`Zagrałeś ${nm(m)}, a teraz jest ${nm(n.m)}`,'bad')}
+  drawScore();
+}
+function stopRun(){if(!P)return;P.run=false;cancelAnimationFrame(raf);stopClicks();stopDemo();$('pStart').textContent='Zacznij grać'}
+function finish(){
+  if(!P.run)return;
+  P.run=false;cancelAnimationFrame(raf);stopClicks();$('pStart').textContent='Zacznij grać';
+  const N=P.notes,n=N.length,ok=P.res.filter(r=>r.st==='ok').length,acc=Math.round(ok/n*100);
+  let tim=null,sig=null;
+  if(isTempo()){const ts=P.res.filter(r=>r.terr!=null);tim=Math.round(ts.reduce((s,r)=>s+Math.max(0,1-Math.abs(r.terr)/(.3*P.beat)),0)/n*100);sig=ts.length?Math.round(ts.reduce((s,r)=>s+r.terr,0)/ts.length):0}
+  const st=F(P.fid),dur=(performance.now()-P.t0)/1000;
+  P.res.forEach((r,i)=>{const bad=r.wrong.length+(r.st==='miss'?1:0);if(bad&&P.drill==null)st.errs[i]=(st.errs[i]||0)+bad;r.wrong.forEach(w=>{if(w%12===N[i].m%12)return;const k=PL[N[i].m%12]+'>'+PL[w%12];D.conf[k]=(D.conf[k]||0)+1})});
+  let msg='',up=false;const pass=acc>=90&&(tim==null||tim>=70);
+  if(P.drill!=null){
+    msg=acc>=90?'Miejsce dopracowane. Teraz zagraj cały fragment.':'To miejsce wciąż sprawia kłopot – zrób jeszcze jedną rundę, jeszcze wolniej.';
+    if(acc>=90){const e=st.errs[P.drill];if(e){st.errs[P.drill]=Math.floor(e/3);if(!st.errs[P.drill])delete st.errs[P.drill]}}
+  }else{
+    st.tries++;
+    if(pass){
+      st.fails=0;Object.keys(st.errs).forEach(k=>{st.errs[k]=Math.floor(st.errs[k]/2);if(!st.errs[k])delete st.errs[k]});
+      if(P.lvl<5&&P.lvl>=st.lvl){st.lvl=P.lvl+1;up=true;msg=`Awans na poziom ${st.lvl}: ${LV[st.lvl]}.`}
+      else if(P.lvl===5){st.box=Math.min(5,st.box+1);st.due=Date.now()+INT[st.box]*DAY-3*3600e3;msg=`Opanowane! Kolejna powtórka za ${INT[st.box]} ${pl(INT[st.box],'dzień','dni','dni')}.`}
+      else msg='Zaliczone.';
+    }else{
+      st.fails++;
+      if((acc<70||st.fails>=3)&&st.lvl>1&&P.lvl>=st.lvl){st.lvl--;st.fails=0;msg=`Wracamy na poziom ${st.lvl}. To nie porażka – najszybciej uczysz się, gdy trafiasz ok. 80–85%.`}
+      else msg=`Do zaliczenia: 90% trafień za pierwszym razem${tim!=null?' i 70% rytmu':''}.`;
+      if(st.box>0&&P.lvl===5){st.box=Math.max(1,st.box-1);st.due=Date.now()}
+    }
+  }
+  D.sess.push({t:Date.now(),song:P.song.id,fid:P.fid,lvl:P.lvl,acc,tim,sig,dur:Math.round(dur),drill:P.drill!=null});
+  if(D.sess.length>1500)D.sess=D.sess.slice(-1500);
+  const d=today(),before=D.days[d]||0;D.days[d]=before+dur/60;
+  if(P.planId){D.done[d]=D.done[d]||[];if(!D.done[d].includes(P.planId))D.done[d].push(P.planId)}
+  Object.keys(D.done).forEach(k=>{if(k!==d)delete D.done[k]});
+  save();
+  const tips=[];
+  const worst=P.res.map((r,i)=>({i,c:r.wrong.length+(r.st==='miss'?1:0)})).sort((a,b)=>b.c-a.c)[0];
+  if(worst&&worst.c>0&&P.drill==null){const i=worst.i,seq=N.slice(Math.max(0,i-1),i+2).map(x=>nm(x.m)).join(' – ');tips.push(`Najtrudniejsze miejsce: nuta ${i+1} (${nm(N[i].m)}). Zagraj samo przejście ${seq} pięć razy bardzo wolno, potem cały fragment. Jest też w planie dnia jako „Praca nad błędem”.`)}
+  if(sig!=null&&Math.abs(sig)>60)tips.push(sig<0?`Śpieszysz się – średnio ${-sig} ms przed metronomem. Licz na głos „raz, dwa, trzy…” i czekaj na klik.`:`Spóźniasz się średnio o ${sig} ms. Patrz na następną nutę, zanim przyjdzie jej czas.`);
+  if(tim!=null&&tim<70&&acc>=90)tips.push('Nuty już znasz, kuleje rytm. Zostań na tym poziomie i zagraj jeszcze raz, licząc razem z metronomem.');
+  if(!pass&&st.fails>=2&&P.drill==null)tips.push('Kilka słabszych prób z rzędu? Zrób 2 minuty przerwy albo przejdź do innego zadania i wróć – przeplatanie zwykle pomaga bardziej niż upór.');
+  if(acc===100&&P.lvl<5&&P.drill==null)tips.push('Bezbłędnie. Na tym poziomie już się nie nauczysz wiele – idź wyżej.');
+  if(Math.floor(D.days[d]/25)>Math.floor(before/25))tips.push(`Ćwiczysz dziś już ${Math.round(D.days[d])} min. Czas na 5 minut przerwy – mózg utrwala ruchy także wtedy, gdy nie grasz.`);
+  const nextIt=P.plan?plan().find(it=>!(D.done[d]||[]).includes(it.id)):null;
+  $('pRes').innerHTML=`<div class="row" style="gap:28px;align-items:flex-end"><div><div class="big" style="color:${acc>=90?'var(--ok)':acc>=70?'var(--amb)':'var(--red)'}">${acc}%</div><div class="mut small">trafione za pierwszym razem</div></div>${tim!=null?`<div><div class="big">${tim}%</div><div class="mut small">rytm</div></div>`:''}<div><div class="big">${P.res.reduce((s,r)=>s+r.wrong.length+(r.st==='miss'?1:0),0)}</div><div class="mut small">pomyłki</div></div></div>
+  <p style="margin:12px 0 0;font-size:18px"><b>${esc(msg)}</b></p>${tips.length?'<ul class="tips">'+tips.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':''}
+  <div class="row" style="margin-top:14px"><button class="btn red" id="rAgain">${up?'Spróbuj nowego poziomu':'Jeszcze raz'}</button>${nextIt?'<button class="btn" id="rNext">Następne zadanie z planu</button>':''}<button class="btn ghost" id="rToday">Plan dnia</button></div>`;
+  $('pRes').classList.add('on');
+  $('rAgain').onclick=()=>{if(up&&P.drill==null){P.lvl=F(P.fid).lvl;$('pLvl').value=P.lvl;subline()}resetRes();$('pRes').classList.remove('on');setMsg('Gotowy? Naciśnij „Zacznij grać”.');drawScore()};
+  if(nextIt)$('rNext').onclick=()=>openPractice({...nextIt,planId:nextIt.id,plan:true});
+  $('rToday').onclick=()=>show('today');
+  setMsg('');drawScore();
+  $('pRes').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('pListen').onclick=()=>{
+  if(demoT.length){stopDemo();drawScore();return}
+  if(P.run)stopRun();
+  audio();const B=60000/(P.song.bpm*(isTempo()&&P.lvl===3?.6:1));let t=0;P.demo=true;$('pListen').textContent='Zatrzymaj';
+  P.notes.forEach((n,i)=>{demoT.push(setTimeout(()=>{tone(n.m,n.d*B/1000*.9);P.pos=i;drawScore()},t));t+=n.d*B});
+  P.mute=performance.now()+t+500;
+  demoT.push(setTimeout(()=>{stopDemo();resetRes();drawScore()},t+300));
+};
+function stopDemo(){demoT.forEach(clearTimeout);demoT=[];if(P){P.demo=false;P.mute=performance.now()+300}$('pListen').textContent='Posłuchaj'}
+
+function drawScore(){
+  if(!P)return;
+  const box=$('score'),W=Math.max(300,box.clientWidth-8),N=P.notes,H=190,pos=[],bars=[];
+  let x=62,sys=0;
+  N.forEach((n,i)=>{const sh=BLK.includes(n.m%12),w=28+24*Math.min(n.d,2)+(sh?12:0);
+    if(i>0&&n.bar!==N[i-1].bar){bars.push({x:x-8,sys});x+=10}
+    if(x+w>W-8&&i>0){sys++;x=62}
+    pos.push({x:x+(sh?14:0)+10,sys});x+=w});
+  const cur=(P.run||P.demo)?P.pos:-1;let s='';
+  for(let k=0;k<=sys;k++){const top=k*H;for(let j=0;j<5;j++)s+=`<line x1="6" x2="${W-2}" y1="${top+45+j*20}" y2="${top+45+j*20}" stroke="currentColor" stroke-width="1.3" opacity=".65"/>`;
+    s+=`<text class="clef" x="8" y="${top+135}" font-size="92" fill="currentColor">𝄞</text><line x1="${W-2}" x2="${W-2}" y1="${top+45}" y2="${top+125}" stroke="currentColor" stroke-width="1.3" opacity=".65"/>`}
+  bars.forEach(b=>s+=`<line x1="${b.x}" x2="${b.x}" y1="${b.sys*H+45}" y2="${b.sys*H+125}" stroke="currentColor" stroke-width="1.3" opacity=".65"/>`);
+  N.forEach((n,i)=>{
+    const {x,sys}=pos[i],top=sys*H,Y0=top+125,r=P.res[i];
+    const sh=BLK.includes(n.m%12),base=sh?n.m-1:n.m,L=Object.keys(PC).find(k=>PC[k]===base%12),idx=DIA[L]+7*(Math.floor(base/12)-5),y=Y0-(idx-2)*10;
+    if(i===cur)s+=`<rect x="${x-18}" y="${top+12}" width="36" height="${H-24}" rx="12" fill="var(--red)" opacity=".12"/><line x1="${x-14}" x2="${x+14}" y1="${top+H-10}" y2="${top+H-10}" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>`;
+    const hidden=P.lvl===5&&!r.st&&i!==P.reveal&&!P.demo&&i!==0;
+    if(hidden){s+=`<rect x="${x-9}" y="${top+60}" width="18" height="50" rx="9" fill="currentColor" opacity=".08"/>`;return}
+    const c=r.st==='ok'?'var(--ok)':r.st==='fix'?'var(--amb)':(r.st==='miss'||r.wrong.length)?'var(--red)':'currentColor';
+    for(let j=0;j>=idx;j-=2)s+=`<line x1="${x-15}" x2="${x+15}" y1="${Y0-(j-2)*10}" y2="${Y0-(j-2)*10}" stroke="currentColor" stroke-width="1.3"/>`;
+    for(let j=12;j<=idx;j+=2)s+=`<line x1="${x-15}" x2="${x+15}" y1="${Y0-(j-2)*10}" y2="${Y0-(j-2)*10}" stroke="currentColor" stroke-width="1.3"/>`;
+    if(sh)s+=`<text x="${x-30}" y="${y+8}" font-size="24" fill="${c}">♯</text>`;
+    const hol=n.d>=2,upS=idx<6;
+    s+=`<ellipse cx="${x}" cy="${y}" rx="8.6" ry="6.4" transform="rotate(-20 ${x} ${y})" fill="${hol?'none':c}" stroke="${c}" stroke-width="2.2"/>`;
+    if(n.d<4)s+=upS?`<line x1="${x+7.8}" x2="${x+7.8}" y1="${y-2}" y2="${y-50}" stroke="${c}" stroke-width="2"/>`:`<line x1="${x-7.8}" x2="${x-7.8}" y1="${y+2}" y2="${y+50}" stroke="${c}" stroke-width="2"/>`;
+    if(n.d<1)s+=upS?`<path d="M${x+7.8} ${y-50}q13 9 9 27" fill="none" stroke="${c}" stroke-width="2.2"/>`:`<path d="M${x-7.8} ${y+50}q13 -9 9 -27" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+    if([.75,1.5,3].includes(n.d))s+=`<circle cx="${x+15}" cy="${y-(idx%2===0?4:0)}" r="2.4" fill="${c}"/>`;
+    if(P.lvl===1&&P.drill==null||P.drill!=null)s+=`<text x="${x}" y="${upS?y+28:y-18}" font-size="13" text-anchor="middle" fill="var(--mut)">${nm(n.m)}</text>`;
+  });
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${(sys+1)*H}" height="${(sys+1)*H}" role="img" aria-label="Nuty: ${esc(P.song.t)}">${s}</svg>`;
+  if(cur>=0&&pos[cur]){const sy=pos[cur].sys*H;if(sy<box.scrollTop||sy+H>box.scrollTop+box.clientHeight)box.scrollTo({top:sy,behavior:'smooth'})}
+}
+const sro=new ResizeObserver(()=>{if(view==='play')drawScore()});sro.observe($('score'));
+
+// ---------- postępy ----------
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+function insights(){
+  const out=[],now=Date.now(),S=D.sess.filter(s=>!s.drill),l7=S.filter(s=>s.t>now-7*DAY);
+  if(!S.length)return['Zagraj pierwszy fragment – tutaj pojawią się wskazówki oparte na Twoich wynikach.'];
+  const days7=new Set(D.sess.filter(s=>s.t>now-7*DAY).map(s=>new Date(s.t).toLocaleDateString('sv'))).size;
+  if(days7<4)out.push(`W ostatnim tygodniu ćwiczyłeś ${days7} ${pl(days7,'dzień','dni','dni')}. Krótsze sesje (15–20 min) prawie codziennie dadzą więcej niż jedna długa – ruchy utrwalają się między sesjami, zwłaszcza we śnie.`);
+  if(l7.length>=4){const a=avg(l7.map(s=>s.acc));
+    if(a>95)out.push(`Średnio trafiasz ${Math.round(a)}% – to dla Ciebie za łatwe. Śmielej wchodź na wyższe poziomy: tempo i granie z pamięci.`);
+    else if(a<70)out.push(`Średnio trafiasz ${Math.round(a)}% – materiał jest za trudny. Wróć do poziomu z podpowiedzią albo wybierz łatwiejszy utwór. Najlepiej uczymy się przy ok. 80–85% trafień.`);
+    else out.push(`Średnia trafność z tygodnia: ${Math.round(a)}%. To dobra strefa nauki – trzymaj taki poziom trudności.`)}
+  const cf=Object.entries(D.conf).sort((a,b)=>b[1]-a[1])[0];
+  if(cf&&cf[1]>=3){const [e,w]=cf[0].split('>'),dist=Math.abs(PL.indexOf(e)-PL.indexOf(w)),near=dist<=2||dist>=10;
+    out.push(`Najczęstsza pomyłka: zamiast ${e} grasz ${w} (${cf[1]}×). `+(near?'To sąsiednie klawisze – zwykle chodzi o palcowanie. Ustal jeden stały palec dla tej nuty i przećwicz samo przejście kilka razy wolno.':'To daleko od siebie – raczej błąd czytania. Przed zagraniem nazwij nutę na głos albo wróć na poziom z podpowiedzią.'))}
+  const tp=l7.filter(s=>s.sig!=null);
+  if(tp.length>=3){const g=avg(tp.map(s=>s.sig));if(g<-50)out.push(`W tempie zwykle się śpieszysz (średnio ${Math.round(-g)} ms za wcześnie). Ćwicz na poziomie „Wolne tempo” i licz na głos.`);else if(g>50)out.push(`W tempie zwykle się spóźniasz (średnio ${Math.round(g)} ms). Czytaj nutę z wyprzedzeniem – patrz o jedną dalej, niż grasz.`)}
+  Object.entries(D.frag).forEach(([fid,st])=>{if(st.tries>=6&&st.lvl<=2&&!st.box){const [sid,k]=fid.split(':'),s=allSongs().find(x=>x.id===sid);if(s&&out.length<6)out.push(`„${s.t}”, ${k==='all'?'cały utwór':'fragment '+(+k+1)}: ${st.tries} prób i wciąż poziom ${st.lvl}. Posłuchaj go najpierw („Posłuchaj”), potem ćwicz po połowie.`)}});
+  const due=[];allSongs().forEach(s=>fragsOf(s).forEach(f=>{const st=peek(f.fid);if(st&&st.box>0&&st.due<=now)due.push(f)}));
+  if(due.length)out.push(`Masz ${due.length} ${pl(due.length,'powtórkę','powtórki','powtórek')} do zrobienia. Rób je przed nowym materiałem – zapominanie jest najszybsze tuż po nauce.`);
+  return out.slice(0,6);
+}
+function renderProg(){
+  const now=Date.now(),S=D.sess.filter(s=>!s.drill),w=Array.from({length:7},(_,i)=>{const d=new Date(now-i*DAY);return D.days[d.toLocaleDateString('sv')]||0}).reduce((a,b)=>a+b,0);
+  let tot=0,mast=0;allSongs().forEach(s=>fragsOf(s).forEach(f=>{tot++;if(peek(f.fid)?.box>0)mast++}));
+  const a7=avg(S.filter(s=>s.t>now-7*DAY).map(s=>s.acc));
+  $('tiles').innerHTML=[[streak(),'dni z rzędu'],[Math.round(w),'minut w tym tygodniu'],[`${mast}/${tot}`,'fragmentów opanowanych'],[S.length?Math.round(a7)+'%':'–','średnia trafność, 7 dni']].map(([b,t])=>`<div class="tile"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('ins').innerHTML=insights().map(t=>`<li>${esc(t)}</li>`).join('');
+  drawChart();
+  $('pSongs').innerHTML=allSongs().filter(s=>fragsOf(s).some(f=>peek(f.fid))).map(s=>`<div class="prow"><div><b>${esc(s.t)}</b><div class="small mut">${fragsOf(s).filter(f=>peek(f.fid)?.box>0).length} z ${fragsOf(s).length} opanowanych</div></div>${lvlBar(s)}</div>`).join('')||'<p class="mut" style="margin:0">Jeszcze nic nie ćwiczyłeś.</p>';
+  if($('pSongs').innerHTML.includes('prow'))$('pSongs').innerHTML+='<p class="small mut" style="margin:8px 0 0">Kolor fragmentu: od jasnoczerwonego (poziom 1) do ciemnego (poziom 5); zielony = opanowany i w powtórkach.</p>';
+  const cf=Object.entries(D.conf).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $('conf').innerHTML=cf.length?cf.map(([k,v])=>{const [e,w]=k.split('>');return `<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span>zamiast <b style="color:var(--ink)">${esc(e)}</b> grasz <b style="color:var(--red)">${esc(w)}</b></span><span>${v}×</span></div>`}).join(''):'Brak pomyłek do pokazania.';
+}
+function drawChart(){
+  const el=$('chart'),S=D.sess.filter(s=>!s.drill).slice(-40),W=el.clientWidth,H=el.clientHeight;
+  if(!S.length){el.innerHTML='<p class="mut" style="padding-top:20px">Wykres pojawi się po pierwszych próbach.</p>';return}
+  const pl_=42,pt=10,pb=24,X=i=>pl_+(S.length===1?(W-pl_-10)/2:i*(W-pl_-10)/(S.length-1)),Y=v=>pt+(100-v)/100*(H-pt-pb);
+  let s='';[0,50,100].forEach(v=>s+=`<line x1="${pl_}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl_-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${v}%</text>`);
+  s+=`<line x1="${pl_}" x2="${W-6}" y1="${Y(85)}" y2="${Y(85)}" stroke="var(--ok)" stroke-dasharray="5 5"/>`;
+  s+=`<polyline points="${S.map((x,i)=>X(i)+','+Y(x.acc)).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  S.forEach((x,i)=>s+=`<circle cx="${X(i)}" cy="${Y(x.acc)}" r="3.5" fill="var(--red)"><title>${esc(byId(x.song).t)}: ${x.acc}%</title></circle>`);
+  s+=`<text x="${pl_}" y="${H-6}" font-size="12" fill="var(--mut)">starsze</text><text x="${W-6}" y="${H-6}" font-size="12" text-anchor="end" fill="var(--mut)">najnowsze</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+const cro=new ResizeObserver(()=>{if(view==='prog')drawChart()});cro.observe($('chart'));
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D));$('bMsg').textContent='Skopiowano.'}catch(e){$('bIn').value=JSON.stringify(D);$('bMsg').textContent='Nie mogę użyć schowka – zaznacz i skopiuj tekst poniżej.'}};
+$('bLoad').onclick=()=>{try{const x=JSON.parse($('bIn').value);if(!x||typeof x!=='object'||!x.frag)throw 0;D=Object.assign(blank(),x);D.set=Object.assign({names:'pl',oct:true,sens:5,lat:70,metro:true},D.set);Object.keys(PREP).forEach(k=>delete PREP[k]);save();$('bMsg').textContent='Wczytano.';$('bIn').value='';renderProg()}catch(e){$('bMsg').textContent='To nie wygląda na kopię z Pianinka.'}};
+
+// ---------- ustawienia ----------
+function renderSet(){$('sens').value=D.set.sens;$('sensV').textContent=D.set.sens;$('lat').value=D.set.lat;$('latV').textContent=D.set.lat+' ms';$('names').value=D.set.names;$('oct').checked=D.set.oct;$('metro').checked=D.set.metro}
+$('sens').oninput=()=>{D.set.sens=+$('sens').value;save();renderSet()};
+$('lat').oninput=()=>{D.set.lat=+$('lat').value;save();renderSet()};
+$('names').onchange=()=>{D.set.names=$('names').value;save()};
+$('oct').onchange=()=>{D.set.oct=$('oct').checked;save()};
+$('metro').onchange=()=>{D.set.metro=$('metro').checked;save()};
+$('micBtn').onclick=()=>micStart();
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.sure){const set=D.set;D=blank();D.set=set;save();b.textContent='Usunięto';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='Na pewno? Naciśnij jeszcze raz'}};
+
+renderSet();micUI();renderToday();
+}
+</script>
+</body>
+</html>
