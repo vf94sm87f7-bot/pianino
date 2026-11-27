@@ -1,0 +1,10 @@
+{
+  "name": "Pianinko",
+  "short_name": "Pianinko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#FA2D48",
+  "icons": [{"src": "ikona.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
+}
