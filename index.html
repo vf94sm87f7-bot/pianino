@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pianino">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="ikona.png">
 <link rel="icon" href="ikona.png">
@@ -40,15 +41,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 header{position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--bg);border-bottom:.5px solid var(--sep)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
 .brand img{width:30px;height:30px;border-radius:7px}
-.tabbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:light-dark(rgba(255,255,255,.8),rgba(44,44,46,.8));box-shadow:0 1px 3px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.08);overflow-x:auto;scrollbar-width:none}
+.tabbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:light-dark(rgba(255,255,255,.8),rgba(44,44,46,.8));box-shadow:0 0 0 .5px var(--sep);overflow-x:auto;scrollbar-width:none}
 .tabbar button{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:999px;min-height:40px;padding:0 14px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .3s var(--sp),color .3s}
 .tabbar button[aria-current=true]{background:var(--tintbg);color:var(--tint)}
 .tabbar svg.i{width:20px;height:20px}
-.micbtn{position:relative;overflow:hidden;isolation:isolate;justify-self:end;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;min-height:42px;padding:0 16px 0 12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--label);background:light-dark(rgba(255,255,255,.55),rgba(72,72,78,.45));-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.1),0 6px 18px rgba(0,0,0,.08);transition:color .5s var(--sp),box-shadow .6s var(--sp),transform .4s var(--sp)}
-.micbtn::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;background:radial-gradient(130% 160% at 18% 0%,rgba(255,150,168,.95),rgba(250,45,72,.9) 50%,rgba(196,18,48,.95));transform:scale(.15);transform-origin:24px 50%;opacity:0;filter:blur(6px);transition:transform .8s var(--sp),opacity .45s,filter .8s var(--sp)}
+.micbtn{position:relative;overflow:hidden;isolation:isolate;justify-self:end;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;min-height:42px;padding:0 16px 0 12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--label);background:light-dark(rgba(255,255,255,.55),rgba(72,72,78,.45));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.12);transition:color .5s var(--sp),box-shadow .6s var(--sp),transform .4s var(--sp)}
+.micbtn::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;background:radial-gradient(130% 160% at 18% 0%,rgba(255,150,168,.95),rgba(250,45,72,.9) 50%,rgba(196,18,48,.95));transform:scale(.15);transform-origin:24px 50%;opacity:0;transition:transform .8s var(--sp),opacity .45s}
 .micbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 52%);pointer-events:none;opacity:.6}
-.micbtn[aria-pressed=true]{color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(120,0,20,.25),0 0 0 .5px rgba(250,45,72,.5),0 10px 28px rgba(250,45,72,.38)}
-.micbtn[aria-pressed=true]::before{transform:scale(1);opacity:1;filter:blur(0)}
+.micbtn[aria-pressed=true]{color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(120,0,20,.25),0 0 0 .5px rgba(250,45,72,.5)}
+.micbtn[aria-pressed=true]::before{transform:scale(1);opacity:1}
 .micbtn.squish{animation:squish .6s var(--sp)}@keyframes squish{30%{transform:scale(1.08,.92)}60%{transform:scale(.97,1.03)}}
 .micbtn:active,.btn:active,.tabbar button:active{transform:scale(.96)}
 .lvl{display:flex;align-items:center;gap:2px;height:16px;width:0;opacity:0;overflow:hidden;transition:width .6s var(--sp),opacity .4s}
@@ -119,6 +120,8 @@ input[type=range]{width:100%;accent-color:var(--tint)}
 #score.one{overflow:hidden;max-height:none}
 #clefFix{position:absolute;left:6px;top:8px;z-index:4;pointer-events:none;padding-right:18px;background:linear-gradient(to right,var(--card) 80%,rgba(0,0,0,0));opacity:0;transition:opacity .3s;border-radius:16px 0 0 16px}
 #clefFix svg{display:block}
+#playhead{position:absolute;top:10px;bottom:10px;width:2px;margin-left:-1px;border-radius:1px;background:var(--blue);opacity:.28;z-index:3;pointer-events:none}
+#score.one #scoreIn{will-change:transform}
 .hand,.hg{pointer-events:none}
 .ball{transition:opacity .3s,background .35s,box-shadow .35s}
 .ball.ok{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.97) 0 8%,rgba(200,255,215,.5) 22%,rgba(52,199,89,.22) 55%,rgba(52,199,89,.5) 85%,rgba(255,255,255,.6) 100%);box-shadow:inset 0 -7px 12px rgba(52,199,89,.55),inset 3px 4px 7px rgba(255,255,255,.65),0 0 0 .5px rgba(30,140,60,.35),0 0 18px rgba(52,199,89,.55),0 9px 18px rgba(0,0,0,.18)}
@@ -315,7 +318,7 @@ ul.tips{margin:12px 0 0;padding-left:20px}ul.tips li{margin-bottom:8px}
   <h2 class="gh">Ocenianie</h2>
   <div class="group">
     <div class="row"><div class="tx"><b>Nie rozróżniaj oktaw</b><small>Zalecane – mikrofon czasem myli oktawy</small></div><input type="checkbox" class="sw" id="oct"></div>
-    <div class="row"><div class="tx"><b>Podpowiedź klawisza</b><small>Klawiatura pod nutami w poziomach 1–2</small></div><input type="checkbox" class="sw" id="keys"></div>
+    <div class="row"><div class="tx"><b>Klawiatura na ekranie</b><small>Można na niej grać palcem; na poziomach 1–2 podświetla, co zagrać</small></div><input type="checkbox" class="sw" id="keys"></div>
     <div class="row"><div class="tx"><b>Pokazywanie wyniku</b><small>Kolor nut, szklana piłeczka rytmu – albo jedno i drugie</small></div><select class="pill" id="fbSel"><option value="both">Nuty i piłeczka</option><option value="notes">Tylko kolor nut</option><option value="ball">Tylko piłeczka</option></select></div>
     <div class="row"><div class="tx"><b>Dłonie nad klawiaturą</b><small>Pokazuje, którym palcem zagrać (uproszczone palcowanie prawej ręki)</small></div><input type="checkbox" class="sw" id="handSw"></div>
     <div class="row"><div class="tx"><b>Przewijanie nut</b><small>Płynnie w jednej linii albo kolejnymi liniami jak w zeszycie</small></div><select class="pill" id="scrSel"><option value="smooth">Płynne</option><option value="pages">Liniami</option></select></div>
@@ -331,7 +334,7 @@ ul.tips{margin:12px 0 0;padding-left:20px}ul.tips li{margin-bottom:8px}
   <h2 class="gh">Diagnostyka</h2>
   <div class="card"><div class="diag" id="diag">Mikrofon wyłączony.</div><button class="btn gray sm" id="diagCopy" style="margin-top:10px">Kopiuj diagnostykę</button><p class="foot" style="padding:8px 0 0">Jeśli coś nie działa, skopiuj i wklej to Claude'owi.</p></div>
 
-  <p class="foot">Pianino · wersja 9</p>
+  <p class="foot">Pianino · wersja 10</p>
   <h2 class="gh">Dane</h2>
   <div class="group"><div class="row"><div class="tx"><b style="color:var(--red)">Usuń wszystkie postępy</b></div><button class="btn sm gray" id="reset">Usuń</button></div></div>
   <p class="foot">Mikrofon rozpoznaje jedną nutę naraz – utwory to melodie na prawą rękę. Najlepiej działa w cichym pokoju, bez pedału, przy średniej głośności.</p>
@@ -608,7 +611,7 @@ function loop(){
   if(frameN%10===0&&view==='set')diag();
 }
 function diag(){
-  const t=`Pianino wersja 9 · kontekst: ${ctx?ctx.sampleRate:'?'} Hz (${ctx?ctx.state:'-'}) · mikrofon: ${mic.trate||'?'} Hz · ścieżka: ${(()=>{try{const t=mic.st.getAudioTracks()[0];return t.readyState+(t.muted?' wyciszona':'')+(t.enabled?'':' wyłączona')}catch(e){return '?'}})()} · cisza: ${mic.zero||0} kl. · naprawy: ${mic.rebuilt||0}\nostatnio: ${det.f?det.f.toFixed(1)+' Hz':'–'} · pewność ${det.q?det.q.toFixed(2):'–'} · głośność ${det.rms.toFixed(5)} · szczyt ${det.peak.toFixed(5)} · szum ${det.nf.toFixed(5)} · próg ${det.thr.toFixed(5)}\nkalibracja ×${D.set.cal.toFixed(4)} · transpozycja ${D.set.tr} · oktawy ${D.set.oct?'ignorowane':'liczone'} · tryb ${D.set.mm} · najgłośniej od włączenia ${(mic.max||0).toFixed(5)}\n${navigator.userAgent}`;
+  const t=`Pianino wersja 10 · kontekst: ${ctx?ctx.sampleRate:'?'} Hz (${ctx?ctx.state:'-'}) · mikrofon: ${mic.trate||'?'} Hz · ścieżka: ${(()=>{try{const t=mic.st.getAudioTracks()[0];return t.readyState+(t.muted?' wyciszona':'')+(t.enabled?'':' wyłączona')}catch(e){return '?'}})()} · cisza: ${mic.zero||0} kl. · naprawy: ${mic.rebuilt||0}\nostatnio: ${det.f?det.f.toFixed(1)+' Hz':'–'} · pewność ${det.q?det.q.toFixed(2):'–'} · głośność ${det.rms.toFixed(5)} · szczyt ${det.peak.toFixed(5)} · szum ${det.nf.toFixed(5)} · próg ${det.thr.toFixed(5)}\nkalibracja ×${D.set.cal.toFixed(4)} · transpozycja ${D.set.tr} · oktawy ${D.set.oct?'ignorowane':'liczone'} · tryb ${D.set.mm} · najgłośniej od włączenia ${(mic.max||0).toFixed(5)}\n${navigator.userAgent}`;
   $('diag').textContent=t;return t;
 }
 $('diagCopy').onclick=async()=>{const t=diag();try{await navigator.clipboard.writeText(t);$('diagCopy').textContent='Skopiowano'}catch(e){$('diagCopy').textContent='Zaznacz tekst wyżej i skopiuj'}};
@@ -1039,7 +1042,7 @@ function openOverview(){
   const draw=cur=>{const el=$('ovS');if(!el)return;let h=$('ovIn');if(!h){el.innerHTML='<div id="ovIn"></div>';h=$('ovIn')}let lay=null;try{lay=engrave(h,notes,{bpb:song.bpb,pick:song.pick||0,marks,cur,scale:h.clientWidth>800?1.05:.9})}catch(e){console.error(e)}if(!lay){const r=renderStaff(notes,{W:Math.max(300,el.clientWidth-10),marks,cur});h.innerHTML=r.svg;lay={pos:r.pos.map(p=>({x:p.x,y:p.y,top:p.top,h:r.H}))}}if(cur>=0)scrollToLine(el,lay,cur)};
   requestAnimationFrame(()=>draw(-1));
   $('sheet').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openPractice({song:song.id,fid:b.dataset.f}));
-  $('ovPlay').onclick=()=>{if(seqT.length){stopSeq();$('ovPlay').textContent='Posłuchaj całości';draw(-1);return}$('ovPlay').textContent='Zatrzymaj';playSeq(notes,song.bpm,i=>draw(i),()=>{const b=$('ovPlay');if(b)b.textContent='Posłuchaj całości';draw(-1)})};
+  $('ovPlay').onclick=()=>{const fa=fragsOf(song);const all=fa.find(f=>f.k==='all')||fa[0];closeSheet();openPractice({song:song.id,fid:all.fid});setTimeout(()=>$('pListen').click(),350);return;if(seqT.length){stopSeq();$('ovPlay').textContent='Posłuchaj całości';draw(-1);return}$('ovPlay').textContent='Zatrzymaj';playSeq(notes,song.bpm,i=>draw(i),()=>{const b=$('ovPlay');if(b)b.textContent='Posłuchaj całości';draw(-1)})};
   $('ovClose').onclick=closeSheet;
 }
 function stopDemo(){demoT.forEach(clearTimeout);demoT=[];if(P){P.demo=false;P.mute=performance.now()+400}$('pListen').textContent='Posłuchaj'}
@@ -1100,20 +1103,20 @@ function engrave(el,N,o){
   for(let mi=0;mi<MC;mi++){if(cur.length&&cw+minW[mi]>W-mg*2){lines.push(cur);cur=[];cw=startW(false)}cur.push(mi);cw+=minW[mi]}
   if(cur.length)lines.push(cur);
   if(o.one){lines.length=0;lines.push([...Array(MC).keys()])}
-  const LH=218,topPad=34,Hpx=Math.ceil((lines.length*LH+10)*s),RW=o.one?Math.ceil((mg*2+startW(true)+minW.reduce((a,b)=>a+b,0)*1.12)*s):Wpx;
+  const LH=218,topPad=34,Hpx=Math.ceil((lines.length*LH+10)*s),RW=o.one?Math.ceil((mg*2+(o.noClef?14:startW(true))+minW.reduce((a,b)=>a+b,0)*1.12)*s):Wpx;
   el.innerHTML='';const R=new VF.Renderer(el,VF.Renderer.Backends.SVG);R.resize(RW,Hpx);const ctx=R.getContext();ctx.scale(s,s);ctx.setFillStyle(ink);ctx.setStrokeStyle(ink);
   const pos=[],tieParts={},lineTops=[];
   lines.forEach((ln,li)=>{
-    const top=li*LH,ty=top+topPad-40+10,by=ty+100,sw=startW(li===0),sum=ln.reduce((a,mi)=>a+minW[mi],0),avail=W-mg*2-sw,last=li===lines.length-1;
+    const top=li*LH,ty=top+topPad-40+10,by=ty+100,sw=o.noClef?14:startW(li===0),sum=ln.reduce((a,mi)=>a+minW[mi],0),avail=W-mg*2-sw,last=li===lines.length-1;
     let f=o.one?1.12:avail/sum;if(last&&!o.one)f=Math.min(f,1.35);lineTops.push(top);
     let x=mg;
     ln.forEach((mi,k)=>{
       const w=minW[mi]*f+(k===0?sw:0),ts=new VF.Stave(x,ty,w),bs=new VF.Stave(x,by,w);
-      if(k===0){ts.addClef('treble').addKeySignature(key);bs.addClef('bass').addKeySignature(key);if(li===0){ts.addTimeSignature(tsig);bs.addTimeSignature(tsig)}}
+      if(k===0&&!o.noClef){ts.addClef('treble').addKeySignature(key);bs.addClef('bass').addKeySignature(key);if(li===0){ts.addTimeSignature(tsig);bs.addTimeSignature(tsig)}}
       if(mi===MC-1&&o.final!==false){ts.setEndBarType(VF.Barline.type.END);bs.setEndBarType(VF.Barline.type.END)}
       const nsx=Math.max(ts.getNoteStartX(),bs.getNoteStartX());ts.setNoteStartX(nsx);bs.setNoteStartX(nsx);
       ts.setContext(ctx).draw();bs.setContext(ctx).draw();
-      if(k===0){new VF.StaveConnector(ts,bs).setType('brace').setContext(ctx).draw();new VF.StaveConnector(ts,bs).setType('singleLeft').setContext(ctx).draw()}
+      if(k===0&&!o.noClef){new VF.StaveConnector(ts,bs).setType('brace').setContext(ctx).draw();new VF.StaveConnector(ts,bs).setType('singleLeft').setContext(ctx).draw()}
       new VF.StaveConnector(ts,bs).setType(mi===MC-1&&o.final!==false?'boldDoubleRight':'singleRight').setContext(ctx).draw();
       const b=build(mi,true),fm=new VF.Formatter();fm.joinVoices([b.t.voice]);fm.joinVoices([b.b.voice]);
       fm.format([b.t.voice,b.b.voice],Math.max(20,ts.getNoteEndX()-nsx-14));
@@ -1134,10 +1137,10 @@ function engrave(el,N,o){
   if(o.cur>=0&&pos[o.cur]){const p=pos[o.cur];under(p.ux-17,p.ut+12,34,LH-24,cssCol('var(--blue)'),.12)}
   if(o.sel>=0&&pos[o.sel]){const p=pos[o.sel];under(p.ux-17,p.ut+12,34,LH-24,cssCol('var(--tint)'),.18)}
   if(o.marks)Object.entries(o.marks).forEach(([i,mk])=>{const p=pos[i];if(!p)return;const g=document.createElementNS(NS,'g');g.innerHTML=`<rect x="${p.ux-14}" y="${p.ut+2}" width="28" height="20" rx="10" fill="${cssCol(mk.c)}"/><text x="${p.ux}" y="${p.ut+16}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" font-family="-apple-system,Helvetica,Arial">${esc(mk.t)}</text>`;svg.appendChild(g)});
-  if(o.one&&o.fixEl){const fe=o.fixEl,sw0=startW(false)+mg;fe.innerHTML='';const R2=new VF.Renderer(fe,VF.Renderer.Backends.SVG);R2.resize(Math.ceil(sw0*s),Hpx);const c2=R2.getContext();c2.scale(s,s);c2.setFillStyle(ink);c2.setStrokeStyle(ink);
-    const ty=topPad-30,a=new VF.Stave(mg,ty,sw0-mg),b=new VF.Stave(mg,ty+100,sw0-mg);a.addClef('treble').addKeySignature(key);b.addClef('bass').addKeySignature(key);a.setEndBarType(VF.Barline.type.NONE);b.setEndBarType(VF.Barline.type.NONE);
+  if(o.one&&o.fixEl){const fe=o.fixEl,sw0=startW(true)+mg;fe.innerHTML='';const R2=new VF.Renderer(fe,VF.Renderer.Backends.SVG);R2.resize(Math.ceil(sw0*s),Hpx);const c2=R2.getContext();c2.scale(s,s);c2.setFillStyle(ink);c2.setStrokeStyle(ink);
+    const ty=topPad-30,a=new VF.Stave(mg,ty,sw0-mg),b=new VF.Stave(mg,ty+100,sw0-mg);a.addClef('treble').addKeySignature(key).addTimeSignature(tsig);b.addClef('bass').addKeySignature(key).addTimeSignature(tsig);a.setEndBarType(VF.Barline.type.NONE);b.setEndBarType(VF.Barline.type.NONE);
     a.setContext(c2).draw();b.setContext(c2).draw();new VF.StaveConnector(a,b).setType('brace').setContext(c2).draw();new VF.StaveConnector(a,b).setType('singleLeft').setContext(c2).draw()}
-  return{pos,lineTops:lineTops.map(t=>t*s),LH:LH*s,W:o.one?RW:Wpx,one:!!o.one};
+  return{pos,lineTops:lineTops.map(t=>t*s),LH:LH*s,W:o.one?RW:Wpx,one:!!o.one,fixW:o.one&&o.fixEl?o.fixEl.offsetWidth:0};
 }
 function nearestNote(lay,x,y){let bi=-1,bd=1e9;lay.pos.forEach((p,i)=>{if(!p)return;if(y<p.top||y>p.top+p.h)return;const d=Math.abs(p.x-x);if(d<bd){bd=d;bi=i}});return bd<45?bi:-1}
 function scrollToLine(box,lay,i){const p=lay&&lay.pos[i];if(!p)return;const vis0=box.scrollTop,vis1=vis0+box.clientHeight;if(p.top<vis0||p.top+p.h>vis1)box.scrollTo({top:p.top,behavior:'smooth'})}
@@ -1178,16 +1181,16 @@ function renderStaff(N,o){
 }
 function drawScore(){
   if(!P)return;
-  const box=$('score'),one=D.set.scroll!=='pages';if(!$('scoreIn'))box.innerHTML='<div id="clefFix"></div><div id="scoreIn" style="position:relative"><div id="scoreSvg"></div><div class="ball" id="ball"></div><div id="rips"></div></div>';
+  const box=$('score'),one=D.set.scroll!=='pages';if(!$('scoreIn'))box.innerHTML='<div id="clefFix"></div><div id="playhead"></div><div id="scoreIn" style="position:relative"><div id="scoreSvg"></div><div class="ball" id="ball"></div><div id="rips"></div></div>';
   box.classList.toggle('one',one);
   const cur=(P.run||P.demo)?P.pos:-1,host=$('scoreSvg');
   const col=i=>{if(D.set.fb==='ball')return null;const r=P.res[i];return r.st==='ok'?'var(--green)':r.st==='fix'?'var(--orange)':(r.st==='miss'||r.wrong.length)?'var(--red)':null};
   const hide=i=>P.lvl===5&&!P.res[i].st&&i!==P.reveal&&!P.demo&&i!==0;
-  let lay=null;try{lay=engrave(host,P.notes,{one,fixEl:one?$('clefFix'):null,scale:one&&document.body.classList.contains('focus')?Math.max(1.1,Math.min(1.9,(innerHeight-(KB.key?$('kbd').offsetHeight:0)-110)/230)):undefined,fing:D.set.hands&&(P.lvl<=2||P.drill!=null)?P.fing:null,final:P.drill==null&&P.fr.b>=prep(P.song).notes.length,bpb:P.bpb,pick:P.pick,cur,color:col,names:P.lvl===1||P.drill!=null,hide:P.lvl===5?hide:null})}catch(e){console.error(e)}
+  let lay=null;try{lay=engrave(host,P.notes,{one,noClef:one,fixEl:one?$('clefFix'):null,scale:document.body.classList.contains('focus')?Math.max(.95,Math.min(1.35,(innerHeight-(KB.key?$('kbd').offsetHeight:0)-110)/230)):(box.clientWidth>900?1.1:box.clientWidth>650?1:.92),fing:D.set.hands&&(P.lvl<=2||P.drill!=null)?P.fing:null,final:P.drill==null&&P.fr.b>=prep(P.song).notes.length,bpb:P.bpb,pick:P.pick,cur,color:col,names:P.lvl===1||P.drill!=null,hide:P.lvl===5?hide:null})}catch(e){console.error(e)}
   if(!lay){const r=renderStaff(P.notes,{W:Math.max(300,box.clientWidth-12),res:P.res,cur,names:P.lvl===1||P.drill!=null,hide});host.innerHTML=r.svg;lay={pos:r.pos.map(p=>({x:p.x,y:p.y,top:p.top,h:r.H,sys:p.sys})),W:r.W}}
   P.pop=-1;P.lay=lay;
   const inn=$('scoreIn');if(lay.one){inn.style.width=lay.W+'px';P.panOff=null;panFrame(performance.now())}else{inn.style.width='';inn.style.transform='';if(cur>=0)scrollToLine(box,lay,cur)}
-  $('clefFix').hidden=!lay.one;
+  $('clefFix').hidden=!lay.one;$('playhead').hidden=!lay.one;if(lay.one){$('clefFix').style.opacity=1;$('playhead').style.left=playX()+'px'}
   kick();drawKeys();
 }
 const WMAP=[0,.5,1,1.5,2,3,3.5,4,4.5,5,5.5,6];
@@ -1204,15 +1207,16 @@ function fingering(N){
 // ---------- klawiatura, która podąża za dłonią ----------
 const KB={key:null};
 function kbBuild(){
-  const el=$('kbd'),show=!!P&&D.set.keys&&(P.lvl<=2||P.drill!=null)&&view==='play';el.hidden=!show;if(!show){KB.key=null;return false}
+  const el=$('kbd'),show=!!P&&D.set.keys&&view==='play';el.hidden=!show;if(!show){KB.key=null;return false}
+  const hint=P.lvl<=2||P.drill!=null;
   const ms=P.notes.map(n=>n.m);let lo=Math.min(...ms)-12,hi=Math.max(...ms)+12;lo-=md12(lo);hi+=11-md12(hi);lo=Math.max(21,lo);hi=Math.min(108,hi);
   const wh=[];for(let m=lo;m<=hi;m++)if(!BLK.includes(md12(m)))wh.push(m);
   const focus=document.body.classList.contains('focus'),VW=Math.max(300,el.clientWidth-16),vis=Math.min(wh.length,15),ww=VW/vis;
   // wymiary prawdziwego pianina: biały 23,5 × 150 mm, czarny ok. 13,7 × 95 mm;
   // czarne klawisze dzielą grupę C–E na 5 równych części, a F–H na 7 (tak są rozmieszczone w każdym pianinie)
-  const H=Math.round(Math.min(ww*6.4,focus?Math.max(140,innerHeight*.24):Math.max(180,innerHeight*.34))),felt=7,bh=H*.633;
-  const hands=D.set.hands&&P.fing&&P.fing.length,palm=hands?Math.round(Math.min(ww*1.7,H*.45)):0,TW=wh.length*ww,TH=felt+H+palm;
-  const key=[P.song.id,P.fid,P.drill,VW,H,hands].join('|');if(KB.key===key)return true;
+  const H=Math.round(Math.min(ww*6.4,focus?Math.max(160,innerHeight*.34):Math.max(180,innerHeight*.34))),felt=7,bh=H*.633;
+  const hands=hint&&D.set.hands&&P.fing&&P.fing.length,palm=hands?Math.round(Math.min(ww*1.7,H*.45)):0,TW=wh.length*ww,TH=felt+H+palm;
+  const key=[P.song.id,P.fid,P.drill,VW,H,hands,hint].join('|');if(KB.key===key)return true;
   const rb=(x,y,w,h,r)=>`M${x} ${y}h${w}v${h-r}q0 ${r} ${-r} ${r}h${-(w-2*r)}q${-r} 0 ${-r} ${-r}Z`;
   let s=`<defs>
    <linearGradient id="kw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e9ec"/><stop offset=".12" stop-color="#fbfbfc"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#ececef"/></linearGradient>
@@ -1220,6 +1224,7 @@ function kbBuild(){
    <linearGradient id="kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb8ff"/><stop offset="1" stop-color="#0a6cff"/></linearGradient>
    <linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe79c"/><stop offset="1" stop-color="#28b14f"/></linearGradient>
    <linearGradient id="kr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a84"/><stop offset="1" stop-color="#ff3b30"/></linearGradient>
+   <linearGradient id="kp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c9cf"/><stop offset="1" stop-color="#9d9da6"/></linearGradient>
    <linearGradient id="kf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3203a"/><stop offset="1" stop-color="#7d1123"/></linearGradient>
    <linearGradient id="ksh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
    <linearGradient id="hgl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".55" stop-color="#eef1f6" stop-opacity=".46"/><stop offset="1" stop-color="#d6dbe4" stop-opacity=".52"/></linearGradient>
@@ -1259,7 +1264,9 @@ function kbBuild(){
   }
   el.innerHTML=`<div class="kbwin" style="position:relative;overflow:hidden;height:${TH}px"><div class="kbmove" style="position:absolute;left:0;top:0;width:${TW}px;transition:transform .65s var(--sp)"><svg class="keys" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}" aria-hidden="true">${s}${hs}</svg></div></div>`;
   el.querySelectorAll('[data-m]').forEach(p=>keyEl[p.dataset.m]=p);
-  Object.assign(KB,{key,lo,hi,ww,H,felt,bh,VW,TW,kx,keyEl,state:{},hands,KY:felt+H+palm*.05,tipW:felt+H*.74,tipB:felt+bh*.72,move:el.querySelector('.kbmove'),hand:el.querySelector('.hg'),fingers:[...el.querySelectorAll('.fg')]});
+  const win=el.querySelector('.kbwin');win.style.touchAction='none';
+  win.onpointerdown=ev=>{const k=document.elementFromPoint(ev.clientX,ev.clientY);const kk=k&&k.closest&&k.closest('[data-m]');if(!kk)return;ev.preventDefault();tapKey(+kk.dataset.m)};
+  Object.assign(KB,{view:null,hint,touch:{},key,lo,hi,ww,H,felt,bh,VW,TW,kx,keyEl,state:{},hands,KY:felt+H+palm*.05,tipW:felt+H*.74,tipB:felt+bh*.72,move:el.querySelector('.kbmove'),hand:el.querySelector('.hg'),fingers:[...el.querySelectorAll('.fg')]});
   KB.fingers.forEach(g=>g.style.transition='transform .12s var(--sp)');if(KB.hand)KB.hand.style.transition='transform .22s cubic-bezier(.3,.7,.3,1)';
   layoutFocus();return true;
 }
@@ -1280,7 +1287,9 @@ function kbFrame(now){
     if(fl&&fl.ok&&fl.i!=null){handI=fl.i;act=fl.i;press=true}
     if(!gap&&(P.run||!P.demo))hl[N[Math.min(P.pos,N.length-1)].m]='b';
   }
-  if(P.flash&&now-P.flash.t<240)hl[P.flash.m]=P.flash.ok?'g':'r';
+  if(!KB.hint)for(const k in hl)delete hl[k];
+  for(const m in KB.touch){if(now-KB.touch[m]<200){if(!hl[m])hl[m]='p'}else delete KB.touch[m]}
+  if(P.flash&&now-P.flash.t<240&&(KB.hint||P.flash.tap))hl[P.flash.m]=P.flash.ok?'g':'r';
   // podświetlenia klawiszy (zmieniamy tylko te, które się zmieniły)
   const st=KB.state;
   Object.keys(st).forEach(m=>{if(!hl[m]){const e=KB.keyEl[m];if(e)e.setAttribute('fill',e.dataset.b?'url(#kk)':'url(#kw)');delete st[m]}});
@@ -1299,7 +1308,14 @@ function kbFrame(now){
   if(Math.abs((KB.view??-1)-view)>1){KB.view=view;KB.move.style.transform=`translateX(${-view}px)`}
 }
 function drawKeys(){if(kbBuild())kbFrame(performance.now())}
+// gra na klawiaturze na ekranie: dźwięk + zaliczanie nut jak z mikrofonu
+function tapKey(m){
+  audio();tone(m,1.4);KB.touch[m]=performance.now();
+  if(P&&P.run){const now=performance.now();P.mute=0;onNote(m,now+(isTempo()?D.set.lat:0));if(P.flash)P.flash.tap=true;P.mute=now+450}
+  kick();
+}
 // ---------- płynnie przewijane nuty ----------
+function playX(){const box=$('score'),cf=$('clefFix'),fw=cf&&!cf.hidden?cf.offsetWidth:0;return Math.round(fw+(box.clientWidth-fw)*.22)}
 function panFrame(now){
   const L=P.lay,inn=$('scoreIn'),box=$('score');if(!L||!L.one||!inn)return;
   const vis=box.clientWidth,N=P.notes,tl=P.demo?{T0:P.demoT0,B:P.demoB}:(P.run&&isTempo())?{T0:P.T0,B:P.beat}:null;
@@ -1307,9 +1323,9 @@ function panFrame(now){
   if(tl){const t=Math.max(0,(now-tl.T0)/tl.B);let i=0;while(i+1<N.length&&N[i+1].st<=t)i++;const a=L.pos[i],b=L.pos[i+1];
     x=a?a.x:0;if(a&&b){const f=Math.min(1,(t-N[i].st)/(N[i+1].st-N[i].st));x=a.x+(b.x-a.x)*f}}
   else{const p=L.pos[Math.min(P.pos,N.length-1)];x=p?p.x:0}
-  const off=Math.max(0,Math.min(L.W-vis+20,x-vis*.34));
+  const off=x-playX();
   const tr=tl?'none':'transform .55s var(--sp)';if(inn.style.transition!==tr)inn.style.transition=tr;
-  if(Math.abs((P.panOff??-1)-off)>.5){P.panOff=off;inn.style.transform=`translateX(${-off}px)`;const cf=$('clefFix');if(cf)cf.style.opacity=off>8?1:0}
+  if(Math.abs((P.panOff??-1)-off)>.5){P.panOff=off;inn.style.transform=`translateX(${-off}px)`;}
 }
 // --- piłeczka rytmu ---
 let animRaf=0;
