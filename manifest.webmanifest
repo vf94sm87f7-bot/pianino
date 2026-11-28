@@ -1,6 +1,6 @@
 {
-  "name": "Pianinko",
-  "short_name": "Pianinko",
+  "name": "Pianino",
+  "short_name": "Pianino",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
