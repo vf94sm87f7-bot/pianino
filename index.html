@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -38,7 +38,9 @@ body{margin:0;background:var(--bg);color:var(--label);font:17px/1.35 -apple-syst
 button,select,input,textarea{font:inherit;color:inherit}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* pasek górny */
-header{position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--bg);border-bottom:.5px solid var(--sep)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+header{position:relative;flex:none;z-index:20;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--bg);border-bottom:.5px solid var(--sep)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
 .brand img{width:30px;height:30px;border-radius:7px}
 .tabbar{display:flex;gap:2px;padding:4px;border-radius:999px;background:light-dark(rgba(255,255,255,.8),rgba(44,44,46,.8));box-shadow:0 0 0 .5px var(--sep);overflow-x:auto;scrollbar-width:none}
@@ -57,7 +59,7 @@ header{position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-t
 .lvl i{width:3px;flex:none;border-radius:2px;background:currentColor;height:3px;transition:height .09s}
 @media(max-width:900px){.tabbar button span,.micbtn span.t{display:none}.tabbar button{padding:0 12px}.brand span{display:none}}
 /* układ */
-main{max-width:1100px;margin:0 auto;padding:8px max(20px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px max(20px,calc((100% - 1100px)/2)) 40px}
 .view{display:none}.view.on{display:block;animation:vin .5s var(--sp)}
 @keyframes vin{from{opacity:0;transform:translateY(14px)}}
 h1.lt{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.01em;margin:18px 4px 4px;text-wrap:balance}
@@ -123,6 +125,9 @@ input[type=range]{width:100%;accent-color:var(--tint)}
 #playhead{position:absolute;top:10px;bottom:10px;width:2px;margin-left:-1px;border-radius:1px;background:var(--blue);opacity:.28;z-index:3;pointer-events:none}
 #score.one #scoreIn{will-change:transform}
 .hand,.hg{pointer-events:none}
+.h3d{position:absolute;left:0;top:0;pointer-events:none;z-index:2;filter:drop-shadow(0 9px 10px rgba(0,0,0,.28))}
+.h3n{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;font:700 11px/18px -apple-system,Helvetica,Arial;text-align:center;color:rgba(60,60,67,.85);background:rgba(255,255,255,.8);box-shadow:0 0 0 .5px rgba(0,0,0,.18);pointer-events:none;z-index:3;transition:background .15s,color .15s}
+.h3n.on{background:var(--blue);color:#fff}.h3n.pr{background:var(--green);color:#fff}
 .ball{transition:opacity .3s,background .35s,box-shadow .35s}
 .ball.ok{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.97) 0 8%,rgba(200,255,215,.5) 22%,rgba(52,199,89,.22) 55%,rgba(52,199,89,.5) 85%,rgba(255,255,255,.6) 100%);box-shadow:inset 0 -7px 12px rgba(52,199,89,.55),inset 3px 4px 7px rgba(255,255,255,.65),0 0 0 .5px rgba(30,140,60,.35),0 0 18px rgba(52,199,89,.55),0 9px 18px rgba(0,0,0,.18)}
 .ball.fix{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.97) 0 8%,rgba(255,240,200,.5) 22%,rgba(255,170,0,.25) 55%,rgba(255,160,0,.55) 85%,rgba(255,255,255,.6) 100%);box-shadow:inset 0 -7px 12px rgba(255,159,10,.6),inset 3px 4px 7px rgba(255,255,255,.65),0 0 0 .5px rgba(180,110,0,.35),0 0 18px rgba(255,159,10,.55),0 9px 18px rgba(0,0,0,.18)}
@@ -201,7 +206,7 @@ ul.tips{margin:12px 0 0;padding-left:20px}ul.tips li{margin-bottom:8px}
   <button class="micbtn" id="micToggle" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" id="micIco"></svg><span class="t" id="micTxt">Mikrofon wył.</span><span class="lvl" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
 </header>
 
-<main>
+<main id="main">
 <!-- DZIŚ -->
 <section class="view on" id="today">
   <h1 class="lt">Dziś</h1>
@@ -334,7 +339,7 @@ ul.tips{margin:12px 0 0;padding-left:20px}ul.tips li{margin-bottom:8px}
   <h2 class="gh">Diagnostyka</h2>
   <div class="card"><div class="diag" id="diag">Mikrofon wyłączony.</div><button class="btn gray sm" id="diagCopy" style="margin-top:10px">Kopiuj diagnostykę</button><p class="foot" style="padding:8px 0 0">Jeśli coś nie działa, skopiuj i wklej to Claude'owi.</p></div>
 
-  <p class="foot">Pianino · wersja 10</p>
+  <p class="foot">Pianino · wersja 12</p>
   <h2 class="gh">Dane</h2>
   <div class="group"><div class="row"><div class="tx"><b style="color:var(--red)">Usuń wszystkie postępy</b></div><button class="btn sm gray" id="reset">Usuń</button></div></div>
   <p class="foot">Mikrofon rozpoznaje jedną nutę naraz – utwory to melodie na prawą rękę. Najlepiej działa w cichym pokoju, bez pedału, przy średniej głośności.</p>
@@ -611,7 +616,7 @@ function loop(){
   if(frameN%10===0&&view==='set')diag();
 }
 function diag(){
-  const t=`Pianino wersja 10 · kontekst: ${ctx?ctx.sampleRate:'?'} Hz (${ctx?ctx.state:'-'}) · mikrofon: ${mic.trate||'?'} Hz · ścieżka: ${(()=>{try{const t=mic.st.getAudioTracks()[0];return t.readyState+(t.muted?' wyciszona':'')+(t.enabled?'':' wyłączona')}catch(e){return '?'}})()} · cisza: ${mic.zero||0} kl. · naprawy: ${mic.rebuilt||0}\nostatnio: ${det.f?det.f.toFixed(1)+' Hz':'–'} · pewność ${det.q?det.q.toFixed(2):'–'} · głośność ${det.rms.toFixed(5)} · szczyt ${det.peak.toFixed(5)} · szum ${det.nf.toFixed(5)} · próg ${det.thr.toFixed(5)}\nkalibracja ×${D.set.cal.toFixed(4)} · transpozycja ${D.set.tr} · oktawy ${D.set.oct?'ignorowane':'liczone'} · tryb ${D.set.mm} · najgłośniej od włączenia ${(mic.max||0).toFixed(5)}\n${navigator.userAgent}`;
+  const t=`Pianino wersja 12 · kontekst: ${ctx?ctx.sampleRate:'?'} Hz (${ctx?ctx.state:'-'}) · mikrofon: ${mic.trate||'?'} Hz · ścieżka: ${(()=>{try{const t=mic.st.getAudioTracks()[0];return t.readyState+(t.muted?' wyciszona':'')+(t.enabled?'':' wyłączona')}catch(e){return '?'}})()} · cisza: ${mic.zero||0} kl. · naprawy: ${mic.rebuilt||0}\nostatnio: ${det.f?det.f.toFixed(1)+' Hz':'–'} · pewność ${det.q?det.q.toFixed(2):'–'} · głośność ${det.rms.toFixed(5)} · szczyt ${det.peak.toFixed(5)} · szum ${det.nf.toFixed(5)} · próg ${det.thr.toFixed(5)}\nkalibracja ×${D.set.cal.toFixed(4)} · transpozycja ${D.set.tr} · oktawy ${D.set.oct?'ignorowane':'liczone'} · tryb ${D.set.mm} · najgłośniej od włączenia ${(mic.max||0).toFixed(5)}\n${navigator.userAgent}`;
   $('diag').textContent=t;return t;
 }
 $('diagCopy').onclick=async()=>{const t=diag();try{await navigator.clipboard.writeText(t);$('diagCopy').textContent='Skopiowano'}catch(e){$('diagCopy').textContent='Zaznacz tekst wyżej i skopiuj'}};
@@ -641,7 +646,7 @@ function show(v){
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
   if(v==='today')renderToday();if(v==='lib')renderLib();if(v==='prog')renderProg();if(v==='play'&&P)drawScore();if(v==='set'){renderSet();if(mic.on)diag()}
-  scrollTo(0,0);
+  $('main')?.scrollTo(0,0);
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
@@ -1215,8 +1220,8 @@ function kbBuild(){
   // wymiary prawdziwego pianina: biały 23,5 × 150 mm, czarny ok. 13,7 × 95 mm;
   // czarne klawisze dzielą grupę C–E na 5 równych części, a F–H na 7 (tak są rozmieszczone w każdym pianinie)
   const H=Math.round(Math.min(ww*6.4,focus?Math.max(160,innerHeight*.34):Math.max(180,innerHeight*.34))),felt=7,bh=H*.633;
-  const hands=hint&&D.set.hands&&P.fing&&P.fing.length,palm=hands?Math.round(Math.min(ww*1.7,H*.45)):0,TW=wh.length*ww,TH=felt+H+palm;
-  const key=[P.song.id,P.fid,P.drill,VW,H,hands,hint].join('|');if(KB.key===key)return true;
+  const hands=hint&&D.set.hands&&P.fing&&P.fing.length,use3=!!(hands&&window.Hand3D&&!window.Hand3D.failed),palm=hands?Math.round(use3?Math.min(ww*2.6,H*.62):Math.min(ww*1.7,H*.45)):0,TW=wh.length*ww,TH=felt+H+palm;
+  const key=[P.song.id,P.fid,P.drill,VW,H,hands,hint,use3].join('|');if(KB.key===key)return true;
   const rb=(x,y,w,h,r)=>`M${x} ${y}h${w}v${h-r}q0 ${r} ${-r} ${r}h${-(w-2*r)}q${-r} 0 ${-r} ${-r}Z`;
   let s=`<defs>
    <linearGradient id="kw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e9ec"/><stop offset=".12" stop-color="#fbfbfc"/><stop offset=".9" stop-color="#ffffff"/><stop offset="1" stop-color="#ececef"/></linearGradient>
@@ -1243,7 +1248,7 @@ function kbBuild(){
   s+=`<rect x="0" y="0" width="${TW}" height="${felt}" fill="url(#kf)"/>`;
   // dłoń (prawa, widok z góry): palce sięgają do przodu klawiszy, śródręcze wychodzi poza klawiaturę i zanika
   let hs='';
-  if(hands){
+  if(hands&&!use3){
     const KY=felt+H+palm*.05,FL=Math.min(ww*3.1,H*.5),len={1:.52,2:.86,3:1,4:.93,5:.72},wid={1:.7,2:.6,3:.62,4:.58,5:.5},tipW=felt+H*.74;
     const finger=(f,x,baseY,L,w)=>{const tw=w*.8,ty=baseY-L;
       return `<path d="M${x-w/2} ${baseY+w*.3}C${x-w/2} ${baseY-L*.45} ${x-tw/2} ${ty+L*.25} ${x-tw/2} ${ty+tw/2}A${tw/2} ${tw/2} 0 0 1 ${x+tw/2} ${ty+tw/2}C${x+tw/2} ${ty+L*.25} ${x+w/2} ${baseY-L*.45} ${x+w/2} ${baseY+w*.3}Z" class="fb" fill="url(#hgl)" stroke="rgba(255,255,255,.95)" stroke-width="1.3"/>
@@ -1262,11 +1267,12 @@ function kbBuild(){
     hs+=`<g class="fg" data-f="1" data-x="0"><g transform="rotate(-14 ${-ww*.2} ${KY+ww*.5})">${finger(1,-ww*.08,KY+ww*.5,tl,ww*wid[1])}</g></g>`;
     hs+=palmSvg+'</g>';
   }
-  el.innerHTML=`<div class="kbwin" style="position:relative;overflow:hidden;height:${TH}px"><div class="kbmove" style="position:absolute;left:0;top:0;width:${TW}px;transition:transform .65s var(--sp)"><svg class="keys" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}" aria-hidden="true">${s}${hs}</svg></div></div>`;
+  el.innerHTML=`<div class="kbwin" style="position:relative;overflow:hidden;height:${TH}px"><div class="kbmove" style="position:absolute;left:0;top:0;width:${TW}px"><svg class="keys" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}" aria-hidden="true">${s}${hs}</svg></div></div>`;
   el.querySelectorAll('[data-m]').forEach(p=>keyEl[p.dataset.m]=p);
   const win=el.querySelector('.kbwin');win.style.touchAction='none';
   win.onpointerdown=ev=>{const k=document.elementFromPoint(ev.clientX,ev.clientY);const kk=k&&k.closest&&k.closest('[data-m]');if(!kk)return;ev.preventDefault();tapKey(+kk.dataset.m)};
-  Object.assign(KB,{view:null,hint,touch:{},key,lo,hi,ww,H,felt,bh,VW,TW,kx,keyEl,state:{},hands,KY:felt+H+palm*.05,tipW:felt+H*.74,tipB:felt+bh*.72,move:el.querySelector('.kbmove'),hand:el.querySelector('.hg'),fingers:[...el.querySelectorAll('.fg')]});
+  if(use3)window.Hand3D.mount(win,{VW,TH,ww,tipW:felt+H*.76});else if(window.Hand3D&&window.Hand3D.unmount)window.Hand3D.unmount();
+  Object.assign(KB,{use3,vc:null,view:null,hint,touch:{},key,lo,hi,ww,H,felt,bh,VW,TW,kx,keyEl,state:{},hands,KY:felt+H+palm*.05,tipW:felt+H*.74,tipB:felt+bh*.72,move:el.querySelector('.kbmove'),hand:el.querySelector('.hg'),fingers:[...el.querySelectorAll('.fg')]});
   KB.fingers.forEach(g=>g.style.transition='transform .12s var(--sp)');if(KB.hand)KB.hand.style.transition='transform .22s cubic-bezier(.3,.7,.3,1)';
   layoutFocus();return true;
 }
@@ -1295,7 +1301,7 @@ function kbFrame(now){
   Object.keys(st).forEach(m=>{if(!hl[m]){const e=KB.keyEl[m];if(e)e.setAttribute('fill',e.dataset.b?'url(#kk)':'url(#kw)');delete st[m]}});
   Object.entries(hl).forEach(([m,c])=>{if(st[m]!==c){const e=KB.keyEl[m];if(e)e.setAttribute('fill','url(#k'+c+')');st[m]=c}});
   // dłoń i przesuwanie klawiatury
-  let cxH=(KB.lo&&F[handI])?(F[handI].base-wIdx(KB.lo))*KB.ww+KB.ww/2:KB.kx[N[handI].m]-2*KB.ww;
+  let cxH=(KB.lo!=null&&F[handI])?(F[handI].base-wIdx(KB.lo))*KB.ww+KB.ww/2:KB.kx[N[handI].m]-2*KB.ww;
   if(KB.hand){KB.hand.style.transform=`translateX(${cxH}px)`;
     const fa=F[act]?F[act].f:0,tm=N[act]?N[act].m:null;
     KB.fingers.forEach(g=>{const f=+g.dataset.f,on=f===fa;let dx=0,dy=0;
@@ -1304,9 +1310,12 @@ function kbFrame(now){
       g.style.transform=`translate(${dx}px,${dy}px)${on&&press?' scale(.985,.96)':''}`;
       g.classList.toggle('on',on);g.classList.toggle('ok',on&&!!P.flash&&now-P.flash.t<300&&P.flash.ok);g.classList.toggle('bad',on&&!!P.flash&&now-P.flash.t<300&&!P.flash.ok)});
   }
+  if(KB.use3&&window.Hand3D){const fa=F[act]?F[act].f:0,tm=N[act]?N[act].m:null;window.Hand3D.set({baseX:(F[handI]?(F[handI].base-wIdx(KB.lo)):0)*KB.ww+KB.ww/2,fa:KB.hint?fa:0,tx:tm!=null?KB.kx[tm]:0,black:tm!=null&&BLK.includes(md12(tm)),press})}
   const view=Math.max(0,Math.min(KB.TW-KB.VW,cxH+2*KB.ww-KB.VW/2));
-  if(Math.abs((KB.view??-1)-view)>1){KB.view=view;KB.move.style.transform=`translateX(${-view}px)`}
+  if(KB.view!==view){KB.view=view;panKb()}
 }
+function panKb(){if(!KB.move)return;const t=KB.view??0;if(KB.vc==null)KB.vc=t;KB.vc+=(t-KB.vc)*.14;if(Math.abs(t-KB.vc)<.4)KB.vc=t;KB.move.style.transform=`translateX(${-KB.vc}px)`;if(KB.use3&&window.Hand3D)window.Hand3D.view(KB.vc);if(KB.vc!==t)requestAnimationFrame(panKb)}
+addEventListener('hand3dfail',()=>{KB.key=null;if(view==='play')drawKeys()});
 function drawKeys(){if(kbBuild())kbFrame(performance.now())}
 // gra na klawiaturze na ekranie: dźwięk + zaliczanie nut jak z mikrofonu
 function tapKey(m){
@@ -1443,5 +1452,105 @@ document.addEventListener('pointerdown',()=>document.querySelectorAll('.hov').fo
 micUI();renderSet();renderToday();
 }
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// ---------- dłoń 3D: model ręki z WebXR (stawy jak w prawdziwej dłoni), poza ustawiana jak przy grze na pianinie ----------
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const URL_HAND='https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0.20/dist/profiles/generic-hand/right.glb';
+const F=['thumb','index-finger','middle-finger','ring-finger','pinky-finger'];
+const CH=F.map((f,i)=>i===0?['thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip']:[f+'-metacarpal',f+'-phalanx-proximal',f+'-phalanx-intermediate',f+'-phalanx-distal',f+'-tip']);
+// zgięcie stawów w pozycji „okrągłej dłoni” (MCP, PIP, DIP) w radianach
+const D2R=Math.PI/180,REST=[[18,22,14],[24,40,22],[24,42,22],[24,40,22],[22,36,20]];
+const H3={ok:false,failed:false,cfg:{thumbRot:-.9,thumbLift:.9}};window.Hand3D=H3;
+let renderer,scene,cam,outer,orient,bones={},rest={},palmN=new THREE.Vector3(),mount=null,canvas=null,labels=[],G={},S={x:null,ang:REST.map(a=>a.slice()),abd:[0,0,0,0,0],press:[0,0,0,0,0]},T=null,view=0,vcur=0,raf=0,loaded=false;
+const v3=()=>new THREE.Vector3(),q4=()=>new THREE.Quaternion();
+try{
+  const gl=new GLTFLoader();
+  gl.load(URL_HAND,g=>{
+    const root=g.scene;let skinned=null;root.traverse(o=>{if(o.isSkinnedMesh)skinned=o});
+    if(!skinned){H3.failed=true;return}
+    skinned.skeleton.bones.forEach(b=>{bones[b.name]=b;rest[b.name]={p:b.position.clone(),q:b.quaternion.clone()}});
+    const P=n=>rest[n].p;
+    // układ: palce do przodu (+Y ekranu), wierzch dłoni do patrzącego (+Z), kciuk po lewej
+    const y=v3().subVectors(P('middle-finger-tip'),P('wrist')).normalize();
+    let x=v3().subVectors(P('pinky-finger-metacarpal'),P('index-finger-metacarpal'));x.sub(y.clone().multiplyScalar(x.dot(y))).normalize();
+    const z=v3().crossVectors(x,y).normalize();palmN.copy(z);
+    const m=new THREE.Matrix4().makeBasis(x,y,z).transpose();
+    skinned.material=new THREE.MeshPhysicalMaterial({color:0xf3f5f9,roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.12,transparent:true,opacity:.7,sheen:.6,sheenColor:new THREE.Color(0xffffff),sheenRoughness:.4,depthWrite:true});
+    skinned.frustumCulled=false;
+    orient=new THREE.Group();orient.add(root);orient.setRotationFromMatrix(m);
+    outer=new THREE.Group();outer.add(orient);
+    loaded=true;H3.ok=true;if(mount)setup();
+  },undefined,()=>{H3.failed=true;window.dispatchEvent(new Event('hand3dfail'))});
+}catch(e){H3.failed=true}
+function setup(){
+  if(!loaded||!mount)return;
+  if(!renderer){
+    canvas=document.createElement('canvas');canvas.className='h3d';
+    try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,premultipliedAlpha:true})}catch(e){H3.failed=true;H3.ok=false;window.dispatchEvent(new Event('hand3dfail'));return}
+    renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+    scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+    const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-.3,.6,1);scene.add(dl);scene.add(new THREE.AmbientLight(0xffffff,.5));
+    cam=new THREE.OrthographicCamera(0,100,0,-100,-5000,5000);scene.add(outer);
+  }
+  mount.el.appendChild(canvas);
+  labels.forEach(l=>l.remove());labels=[1,2,3,4,5].map(n=>{const d=document.createElement('div');d.className='h3n';d.textContent=n;mount.el.appendChild(d);return d});
+  const {VW,TH}=mount;renderer.setSize(VW,TH,true);cam.left=0;cam.right=VW;cam.top=0;cam.bottom=-TH;cam.updateProjectionMatrix();
+  outer.scale.setScalar(mount.ww/0.0235);outer.rotation.x=-24*D2R;
+  S.x=null;loop();
+}
+H3.mount=(el,geo)=>{mount={el,...geo};if(loaded)setup()};
+H3.unmount=()=>{if(canvas&&canvas.parentNode)canvas.remove();labels.forEach(l=>l.remove());labels=[];mount=null;cancelAnimationFrame(raf);raf=0};
+H3.set=t=>{if(!t)t=T;T=t;H3._t=t;loop()};
+H3.view=v=>{view=v;loop()};
+function resetPose(){for(const n in rest){bones[n].position.copy(rest[n].p);bones[n].quaternion.copy(rest[n].q)}}
+// kinematyka prosta na płaskim szkielecie: obrót stawu k pociąga wszystkie dalsze stawy palca
+function rot(chain,k,axis,ang){
+  if(!ang)return;const piv=bones[chain[k]].position.clone(),g=q4().setFromAxisAngle(axis,ang);
+  for(let j=k;j<chain.length;j++){const b=bones[chain[j]];if(j>k)b.position.sub(piv).applyQuaternion(g).add(piv);b.quaternion.premultiply(g)}
+}
+function localX(name){return v3().set(1,0,0).applyQuaternion(bones[name].quaternion).normalize()}
+function pose(){
+  resetPose();
+  CH.forEach((ch,f)=>{
+    const a=S.ang[f];
+    if(S.abd[f])rot(ch,1,palmN,S.abd[f]);
+    const js=f===0?[1,2]:[1,2,3];
+    js.forEach((k,i)=>rot(ch,k,localX(ch[k]),-(a[i]+(i===0?S.press[f]:S.press[f]*.4))*D2R));
+    if(f===0){rot(ch,0,palmN,H3.cfg.thumbRot);rot(ch,0,localX(ch[0]),H3.cfg.thumbLift)}
+  });
+}
+const tipW=()=>{const t=v3();return CH.map(ch=>{bones[ch[ch.length-1]].getWorldPosition(t);return t.clone()})};
+function loop(){if(!raf&&mount&&loaded&&renderer)raf=requestAnimationFrame(frame)}
+function frame(){
+  raf=0;if(!mount||!T)return;
+  const k=.3;vcur=view;
+  // docelowe kąty: okrągła dłoń, aktywny palec – prostszy przy czarnym klawiszu, wciśnięty – mocniej zgięty
+  let moving=false;
+  for(let f=0;f<5;f++){
+    const act=f+1===T.fa,tgt=REST[f].map((v,i)=>act&&T.black?v*.55:v),pr=act&&T.press?16:0;
+    for(let i=0;i<3;i++){const d=tgt[i]-S.ang[f][i];S.ang[f][i]+=d*k;if(Math.abs(d)>.2)moving=true}
+    const dp=pr-S.press[f];S.press[f]+=dp*(pr?.6:.3);if(Math.abs(dp)>.2)moving=true;
+  }
+  pose();outer.position.set(0,0,0);outer.updateMatrixWorld(true);
+  // ustaw dłoń tak, by środkowy palec był nad klawiszem bazowym+2, a opuszki na przedniej części klawiszy
+  const tips=tipW(),midX=tips[2].x,yAvg=(tips[1].y+tips[2].y+tips[3].y)/3;
+  const tx=T.baseX+2*mount.ww-vcur-midX;
+  if(S.x==null)S.x=tx;const dx=tx-S.x;S.x+=dx*.28;if(Math.abs(dx)>.3)moving=true;
+  outer.position.set(S.x,-mount.tipW-yAvg,0);outer.updateMatrixWorld(true);
+  // aktywny palec odchyla się w bok dokładnie nad swój klawisz
+  if(T.fa){const f=T.fa-1,t2=tipW()[f],need=(T.tx-vcur)-t2.x,len=Math.max(1,bones[CH[f][CH[f].length-1]].position.distanceTo(bones[CH[f][1]].position)*outer.scale.x);
+    const tgtA=Math.max(-.35,Math.min(.35,Math.atan2(need,len)))*(f===0?-1:-1)+S.abd[f];const d=tgtA-S.abd[f];S.abd[f]+=d*.35;if(Math.abs(d)>.002)moving=true;
+    for(let g=0;g<5;g++)if(g!==f){S.abd[g]*=.7}}
+  else for(let g=0;g<5;g++)S.abd[g]*=.7;
+  pose();outer.updateMatrixWorld(true);
+  renderer.render(scene,cam);
+  const tp=tipW();labels.forEach((l,i)=>{l.style.transform=`translate(${tp[i].x-9}px,${-tp[i].y-9}px)`;l.classList.toggle('on',i+1===T.fa);l.classList.toggle('pr',i+1===T.fa&&!!T.press)});
+  if(moving)raf=requestAnimationFrame(frame);
+}
+</script>
+
 </body>
 </html>
